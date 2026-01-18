@@ -7,6 +7,7 @@ import { InputManager } from './utils';
 import { GameStatus, Settings, Language, KeyMap, Stats as GameStats, Vector2, ItemType, Direction, EntityType } from './types';
 import { CONSTANTS, TRANSLATIONS, DEFAULT_KEYMAP } from './constants';
 import { CHARACTERS } from './config/characters';
+import { ENEMIES, BOSSES } from './config/enemies';
 import { ITEMS, DROPS } from './config/items';
 import { AssetLoader } from './assets';
 import { GameScene } from './Renderer3D';
@@ -330,6 +331,8 @@ export default function App() {
   const [localPlayerId, setLocalPlayerId] = useState<string>('');
   const [wsStatus, setWsStatus] = useState<'idle' | 'connecting' | 'open' | 'closed' | 'error'>('idle');
   const [isOnlineSession, setIsOnlineSession] = useState(false);
+  const [codexView, setCodexView] = useState<'menu' | 'items' | 'enemies' | 'bosses' | 'characters'>('menu');
+  const [codexSelection, setCodexSelection] = useState(0);
   const [itemTooltip, setItemTooltip] = useState<{ name: string; desc: string; x: number; y: number } | null>(null);
   const [deadListVersion, setDeadListVersion] = useState(0);
   const lastFloorBroadcastRef = useRef<number | null>(null);
@@ -368,6 +371,7 @@ export default function App() {
   const localDeadRef = useRef(false);
   const deathMarkersRef = useRef<Set<string>>(new Set());
   const bossReviveSentRef = useRef<string | null>(null);
+  const codexScrollRef = useRef<HTMLDivElement>(null);
   const codexItems = useMemo(() => [...ITEMS, ...DROPS], []);
   const tooltipClamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
   const handleItemTooltip = (e: React.MouseEvent, name: string, desc: string) => {
@@ -1786,7 +1790,25 @@ export default function App() {
            }
            // --- CODEX NAV ---
            else if (status === GameStatus.CODEX) {
-               if (isEsc) setStatus(GameStatus.MENU);
+               if (codexView === 'menu') {
+                   if (e.code === 'ArrowUp') setCodexSelection(prev => (prev - 1 + 4) % 4);
+                   if (e.code === 'ArrowDown') setCodexSelection(prev => (prev + 1) % 4);
+                   if (isEnter) {
+                       if (codexSelection === 0) setCodexView('items');
+                       if (codexSelection === 1) setCodexView('enemies');
+                       if (codexSelection === 2) setCodexView('bosses');
+                       if (codexSelection === 3) setCodexView('characters');
+                   }
+                   if (isEsc) { setCodexView('menu'); setStatus(GameStatus.MENU); }
+               } else {
+                   if (e.code === 'ArrowUp') {
+                       codexScrollRef.current?.scrollBy({ top: -80, behavior: 'smooth' });
+                   }
+                   if (e.code === 'ArrowDown') {
+                       codexScrollRef.current?.scrollBy({ top: 80, behavior: 'smooth' });
+                   }
+                   if (isEsc) setCodexView('menu');
+               }
            }
            // --- PAUSE MENU NAV ---
            else if (status === GameStatus.PAUSED) {
@@ -1870,7 +1892,7 @@ export default function App() {
       };
       window.addEventListener('keydown', handleMenuNav);
       return () => window.removeEventListener('keydown', handleMenuNav);
-  }, [status, showSettings, menuSelection, waitingForKey, selectedCharIndex, settingsSelection, settings, gameStats, onlineView, localSlot]);
+  }, [status, showSettings, menuSelection, waitingForKey, selectedCharIndex, settingsSelection, settings, gameStats, onlineView, localSlot, codexView, codexSelection]);
 
   const selectedChar = CHARACTERS[selectedCharIndex];
   const isInGame = status === GameStatus.PLAYING || status === GameStatus.PAUSED;
@@ -1884,6 +1906,11 @@ export default function App() {
   const onlineMenuSelection = menuSelection;
   const onlineBtnClass = (index: number) => `px-8 py-3 mb-2 md:mb-4 font-bold text-xl border-4 transition-all duration-75 transform text-center w-64 md:w-80 ${
       onlineMenuSelection === index 
+        ? 'bg-white text-black border-white scale-105' 
+        : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
+  }`;
+  const codexBtnClass = (index: number) => `px-6 py-3 mb-2 font-bold text-lg border-4 transition-all duration-75 transform text-center w-64 md:w-80 ${
+      codexSelection === index 
         ? 'bg-white text-black border-white scale-105' 
         : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
   }`;
@@ -2094,7 +2121,7 @@ export default function App() {
                                 <h1 className="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-cyan-400 to-blue-900 mb-8 tracking-tighter drop-shadow-2xl" style={{ fontFamily: "'GameFontZh', monospace" }}>{t('GAME_TITLE')}</h1>
                                 <button className={getBtnClass(0)} onClick={() => setStatus(GameStatus.CHARACTER_SELECT)} onMouseEnter={() => setMenuSelection(0)}>{t('START_RUN')}</button>
                                 <button className={getBtnClass(1)} onClick={() => { setStatus(GameStatus.ONLINE); setOnlineView('menu'); setMenuSelection(0); connectWs(); }} onMouseEnter={() => setMenuSelection(1)}>联机游戏</button>
-                                <button className={getBtnClass(2)} onClick={() => setStatus(GameStatus.CODEX)} onMouseEnter={() => setMenuSelection(2)}>{t('ITEM_CODEX')}</button>
+                                <button className={getBtnClass(2)} onClick={() => { setStatus(GameStatus.CODEX); setCodexView('menu'); setCodexSelection(0); }} onMouseEnter={() => setMenuSelection(2)}>{t('CODEX')}</button>
                                 <button className={getBtnClass(3)} onClick={() => setShowSettings(true)} onMouseEnter={() => setMenuSelection(3)}>{t('SETTINGS')}</button>
                             </div>
                         )}
@@ -2102,25 +2129,107 @@ export default function App() {
                         {status === GameStatus.CODEX && !showSettings && (
                             <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/90 backdrop-blur-md px-6">
                                 <div className="w-full max-w-6xl flex flex-col items-center">
-                                    <div className="text-4xl md:text-5xl font-black text-white tracking-[0.2em] border-b-4 border-white pb-4 mb-6">{t('ITEM_CODEX_TITLE')}</div>
-                                    <div className="w-full max-w-5xl bg-neutral-950 border-2 border-gray-700 shadow-2xl p-4">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
-                                            {codexItems.map((item, idx) => (
-                                                <div key={`${item.id}-${idx}`} className="flex gap-3 bg-black/70 border border-gray-700 rounded p-3 hover:border-amber-500 transition-colors">
-                                                    <div className="w-16 h-16 bg-black border border-gray-800 rounded flex items-center justify-center flex-shrink-0">
-                                                        <SpritePreview spriteName={item.sprite} assetLoader={uiAssetLoader} size={48} />
-                                                    </div>
-                                                    <div className="flex flex-col">
-                                                        <div className="text-amber-400 font-bold text-sm md:text-base">{t(item.nameKey)}</div>
-                                                        <div className="text-gray-400 text-xs md:text-sm leading-snug">{t(item.descKey)}</div>
-                                                    </div>
-                                                </div>
-                                            ))}
+                                    <div className="text-4xl md:text-5xl font-black text-white tracking-[0.2em] border-b-4 border-white pb-4 mb-6">{t('CODEX_TITLE')}</div>
+                                    {codexView === 'menu' && (
+                                        <div className="flex flex-col items-center">
+                                            <button className={codexBtnClass(0)} onClick={() => setCodexView('items')} onMouseEnter={() => setCodexSelection(0)}>{t('CODEX_ITEMS')}</button>
+                                            <button className={codexBtnClass(1)} onClick={() => setCodexView('enemies')} onMouseEnter={() => setCodexSelection(1)}>{t('CODEX_ENEMIES')}</button>
+                                            <button className={codexBtnClass(2)} onClick={() => setCodexView('bosses')} onMouseEnter={() => setCodexSelection(2)}>{t('CODEX_BOSSES')}</button>
+                                            <button className={codexBtnClass(3)} onClick={() => setCodexView('characters')} onMouseEnter={() => setCodexSelection(3)}>{t('CODEX_CHARACTERS')}</button>
+                                            <button className="mt-6 px-6 py-2 border-2 border-gray-500 text-gray-300 font-bold tracking-widest hover:border-white hover:text-white transition-colors" onClick={() => setStatus(GameStatus.MENU)}>
+                                                {t('CODEX_BACK')}
+                                            </button>
                                         </div>
-                                    </div>
-                                    <button className="mt-6 px-6 py-2 border-2 border-gray-500 text-gray-300 font-bold tracking-widest hover:border-white hover:text-white transition-colors" onClick={() => setStatus(GameStatus.MENU)}>
-                                        {t('ITEM_CODEX_BACK')}
-                                    </button>
+                                    )}
+                                    {codexView === 'items' && (
+                                        <div className="w-full max-w-5xl bg-neutral-950 border-2 border-gray-700 shadow-2xl p-4">
+                                            <div className="text-gray-400 text-xs font-bold tracking-widest uppercase mb-3">{t('CODEX_ITEMS')}</div>
+                                            <div ref={codexScrollRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                                                {codexItems.map((item, idx) => (
+                                                    <div key={`${item.id}-${idx}`} className="flex gap-3 bg-black/70 border border-gray-700 rounded p-3 hover:border-amber-500 transition-colors">
+                                                        <div className="w-16 h-16 bg-black border border-gray-800 rounded flex items-center justify-center flex-shrink-0">
+                                                            <SpritePreview spriteName={item.sprite} assetLoader={uiAssetLoader} size={48} />
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <div className="text-amber-400 font-bold text-sm md:text-base">{t(item.nameKey)}</div>
+                                                            <div className="text-gray-400 text-xs md:text-sm leading-snug">{t(item.descKey)}</div>
+                                                            <div className="text-gray-500 text-[10px] md:text-xs mt-1">weight {item.weight}</div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {codexView === 'enemies' && (
+                                        <div className="w-full max-w-5xl bg-neutral-950 border-2 border-gray-700 shadow-2xl p-4">
+                                            <div className="text-gray-400 text-xs font-bold tracking-widest uppercase mb-3">{t('CODEX_ENEMIES')}</div>
+                                            <div ref={codexScrollRef} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                                                {ENEMIES.map((enemy, idx) => (
+                                                    <div key={`${enemy.id}-${idx}`} className="flex gap-3 bg-black/70 border border-gray-700 rounded p-3">
+                                                        <div className="w-16 h-16 bg-black border border-gray-800 rounded flex items-center justify-center flex-shrink-0">
+                                                            <SpritePreview spriteName={enemy.sprite} assetLoader={uiAssetLoader} size={48} />
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <div className="text-amber-300 font-bold text-sm md:text-base">{enemy.nameKey ? t(enemy.nameKey) : enemy.name}</div>
+                                                            <div className="text-gray-400 text-xs md:text-sm">{enemy.descKey ? t(enemy.descKey) : ''}</div>
+                                                            <div className="text-gray-500 text-[10px] md:text-xs mt-1">AI: {enemy.ai} · {enemy.flying ? 'Flying' : 'Ground'}</div>
+                                                            <div className="text-gray-500 text-[10px] md:text-xs mt-1">
+                                                                HP {enemy.hpBase}+{enemy.hpPerLevel}/floor · DMG {enemy.damage} · SPD {enemy.speed.toFixed(2)} · FR {enemy.fireRate} · SS {enemy.shotSpeed} · RNG {enemy.range}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {codexView === 'bosses' && (
+                                        <div className="w-full max-w-5xl bg-neutral-950 border-2 border-gray-700 shadow-2xl p-4">
+                                            <div className="text-gray-400 text-xs font-bold tracking-widest uppercase mb-3">{t('CODEX_BOSSES')}</div>
+                                            <div ref={codexScrollRef} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                                                {BOSSES.map((boss, idx) => (
+                                                    <div key={`${boss.id}-${idx}`} className="flex gap-3 bg-black/70 border border-gray-700 rounded p-3">
+                                                        <div className="w-20 h-20 bg-black border border-gray-800 rounded flex items-center justify-center flex-shrink-0">
+                                                            <SpritePreview spriteName={boss.sprite} assetLoader={uiAssetLoader} size={56} />
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <div className="text-red-300 font-bold text-sm md:text-base">{boss.nameKey ? t(boss.nameKey) : boss.name}</div>
+                                                            <div className="text-gray-400 text-xs md:text-sm">{boss.descKey ? t(boss.descKey) : ''}</div>
+                                                            <div className="text-gray-500 text-[10px] md:text-xs mt-1">AI: {boss.ai} · {boss.flying ? 'Flying' : 'Ground'}</div>
+                                                            <div className="text-gray-500 text-[10px] md:text-xs mt-1">
+                                                                HP {boss.hpBase}+{boss.hpPerLevel}/floor · DMG {boss.damage} · SPD {boss.speed.toFixed(2)} · FR {boss.fireRate} · SS {boss.shotSpeed} · RNG {boss.range}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {codexView === 'characters' && (
+                                        <div className="w-full max-w-5xl bg-neutral-950 border-2 border-gray-700 shadow-2xl p-4">
+                                            <div className="text-gray-400 text-xs font-bold tracking-widest uppercase mb-3">{t('CODEX_CHARACTERS')}</div>
+                                            <div ref={codexScrollRef} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                                                {CHARACTERS.map((char, idx) => (
+                                                    <div key={`${char.id}-${idx}`} className="flex gap-3 bg-black/70 border border-gray-700 rounded p-3">
+                                                        <div className="w-16 h-16 bg-black border border-gray-800 rounded flex items-center justify-center flex-shrink-0">
+                                                            <SpritePreview spriteName={char.sprite} assetLoader={uiAssetLoader} size={48} />
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <div className="text-cyan-300 font-bold text-sm md:text-base">{t(char.nameKey)}</div>
+                                                            <div className="text-gray-400 text-xs md:text-sm">{t(char.descKey)}</div>
+                                                            <div className="text-gray-500 text-[10px] md:text-xs mt-1">
+                                                                HP {char.baseStats.maxHp} · SPD {char.baseStats.speed.toFixed(2)} · DMG {char.baseStats.damage.toFixed(1)} · FR {char.baseStats.fireRate} · SS {char.baseStats.shotSpeed.toFixed(1)} · RNG {char.baseStats.range} · Spread {char.baseStats.shotSpread}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {codexView !== 'menu' && (
+                                        <button className="mt-6 px-6 py-2 border-2 border-gray-500 text-gray-300 font-bold tracking-widest hover:border-white hover:text-white transition-colors" onClick={() => setCodexView('menu')}>
+                                            {t('CODEX_BACK')}
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         )}
