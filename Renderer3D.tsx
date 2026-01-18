@@ -3,7 +3,7 @@ import React, { useRef, useMemo, useState, useEffect, useLayoutEffect } from 're
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import { GameEngine } from './game';
-import { Entity, EntityType, PlayerEntity, EnemyEntity, ProjectileEntity, ItemEntity, BombEntity, RemotePlayerEntity, Room, SkullEntity, ItemType } from './types';
+import { Entity, EntityType, EnemyType, PlayerEntity, EnemyEntity, ProjectileEntity, ItemEntity, BombEntity, RemotePlayerEntity, Room, SkullEntity, ItemType } from './types';
 import { CONSTANTS } from './constants';
 import * as THREE from 'three';
 import { AssetLoader } from './assets';
@@ -382,6 +382,18 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
     const bossId = entity.type === EntityType.ENEMY ? (entity as EnemyEntity).bossId : undefined;
     const bossConfig = bossId ? BOSSES.find(b => b.id === bossId) : undefined;
     const showBossGlow = !!bossId && GLOW_BOSS_MODELS.has(bossId);
+    const isBossEntity = entity.type === EntityType.ENEMY && (entity as EnemyEntity).enemyType === EnemyType.BOSS;
+    const LAYERED_BOSSES = new Set([
+        'boss_flame_forge',
+        'boss_flame_lava',
+        'boss_ray_lumen',
+        'boss_ray_mirror',
+        'boss_charge_ram',
+        'boss_charge_stampede',
+        'boss_chaos_crypt',
+        'boss_chaos_flux'
+    ]);
+    const isLayeredBoss = !!bossId && LAYERED_BOSSES.has(bossId);
     const bossGlowColor = bossConfig?.color || '#ffffff';
 
     useFrame((state) => {
@@ -652,10 +664,30 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
                     <meshBasicMaterial color={bossGlowColor} transparent opacity={0.35} blending={THREE.AdditiveBlending} />
                 </mesh>
             )}
+            {isBossEntity && isLayeredBoss && (
+                <>
+                    <group position={[0, 0.05, -width * 0.08]}>
+                        <VoxelMesh 
+                            spriteMatrix={spriteMatrix} 
+                            colors={palette} 
+                            scaleFactor={width * 1.05} 
+                            flash={!!isFlash} 
+                        />
+                    </group>
+                    <group position={[0, -0.03, width * 0.08]}>
+                        <VoxelMesh 
+                            spriteMatrix={spriteMatrix} 
+                            colors={palette} 
+                            scaleFactor={width * 0.97} 
+                            flash={!!isFlash} 
+                        />
+                    </group>
+                </>
+            )}
             <VoxelMesh 
                 spriteMatrix={spriteMatrix} 
                 colors={palette} 
-                scaleFactor={width} 
+                scaleFactor={isBossEntity && isLayeredBoss ? width * 1.08 : width} 
                 flash={!!isFlash} 
             />
         </group>
