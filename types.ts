@@ -290,6 +290,7 @@ export interface ProjectileEntity extends Entity {
   impactDamage?: number;
   laserLength?: number;
   chargeLevel?: number;
+  glow?: string;
 }
 
 export interface ItemEntity extends Entity {

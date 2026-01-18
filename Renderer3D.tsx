@@ -121,6 +121,16 @@ const BOSS_PALETTES: Record<string, string[]> = {
 const to3D = (val: number, max: number) => {
     return (val / TILE_SIZE) - (max / TILE_SIZE / 2);
 };
+const GLOW_BOSS_MODELS = new Set([
+    'boss_glow_oracle',
+    'boss_glow_pulse',
+    'boss_glow_comet',
+    'boss_glow_glimmer',
+    'boss_glow_neon',
+    'boss_flame_cinder',
+    'boss_flame_pyre',
+    'boss_flame_ember'
+]);
 
 type Particle = {
     position: THREE.Vector3;
@@ -251,6 +261,12 @@ const buildItemPalette = (color: string) => {
     const highlight = base.clone().lerp(new THREE.Color('#ffffff'), 0.45);
     return ['', `#${base.getHexString()}`, `#${shadow.getHexString()}`, `#${highlight.getHexString()}`];
 };
+const buildBossPalette = (color: string) => {
+    const base = new THREE.Color(color);
+    const shadow = base.clone().multiplyScalar(0.55);
+    const highlight = base.clone().lerp(new THREE.Color('#ffffff'), 0.5);
+    return ['', `#${base.getHexString()}`, `#${shadow.getHexString()}`, `#${highlight.getHexString()}`];
+};
 
 const getEntityAssetData = (e: Entity, engine: GameEngine) => {
     let spriteMatrix = SPRITES.PLAYER; // Default
@@ -307,7 +323,7 @@ const getEntityAssetData = (e: Entity, engine: GameEngine) => {
             } else {
                 spriteMatrix = SPRITES.BOSS;
             }
-            palette = BOSS_PALETTES[bossId] || ['', P.BOSS_MAIN, P.BOSS_HIGHLIGHT, '#000000'];
+            palette = BOSS_PALETTES[bossId] || (bossConfig?.color ? buildBossPalette(bossConfig.color) : ['', P.BOSS_MAIN, P.BOSS_HIGHLIGHT, '#000000']);
         } else if (en.enemyType === 'DASHER') {
              // Re-use chaser sprite but color
              spriteMatrix = SPRITES.ENEMY_CHASER;
@@ -363,6 +379,10 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
 
     const { spriteMatrix, palette } = useMemo(() => getEntityAssetData(entity, engine), [entity.type, (entity as any).itemType, (entity as any).enemyType, engine.characterId]);
     const isPlayerEntity = entity.type === EntityType.PLAYER || entity.type === EntityType.REMOTE_PLAYER;
+    const bossId = entity.type === EntityType.ENEMY ? (entity as EnemyEntity).bossId : undefined;
+    const bossConfig = bossId ? BOSSES.find(b => b.id === bossId) : undefined;
+    const showBossGlow = !!bossId && GLOW_BOSS_MODELS.has(bossId);
+    const bossGlowColor = bossConfig?.color || '#ffffff';
 
     useFrame((state) => {
         if (groupRef.current) {
@@ -626,6 +646,12 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
 
     return (
         <group ref={groupRef}>
+            {showBossGlow && (
+                <mesh>
+                    <sphereGeometry args={[width * 0.9, 10, 10]} />
+                    <meshBasicMaterial color={bossGlowColor} transparent opacity={0.35} blending={THREE.AdditiveBlending} />
+                </mesh>
+            )}
             <VoxelMesh 
                 spriteMatrix={spriteMatrix} 
                 colors={palette} 
@@ -644,6 +670,7 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
     const boltRef = useRef<THREE.InstancedMesh>(null);
     const laserRef = useRef<THREE.InstancedMesh>(null);
     const enemyRef = useRef<THREE.InstancedMesh>(null);
+    const glowRef = useRef<THREE.InstancedMesh>(null);
     const dummy = useMemo(() => new THREE.Object3D(), []);
     const orbGeom = useMemo(() => new THREE.SphereGeometry(0.5, 6, 6), []);
     const cubeGeom = useMemo(() => new THREE.BoxGeometry(0.9, 0.9, 0.9), []);
@@ -651,10 +678,13 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
     const ringGeom = useMemo(() => new THREE.TorusGeometry(0.4, 0.12, 8, 16), []);
     const boltGeom = useMemo(() => new THREE.ConeGeometry(0.5, 1.2, 6), []);
     const laserGeom = useMemo(() => new THREE.CylinderGeometry(0.25, 0.25, 1.6, 6, 1, true), []);
+    const glowGeom = useMemo(() => new THREE.SphereGeometry(0.7, 6, 6), []);
     const friendlyMat = useMemo(() => new THREE.MeshBasicMaterial({ color: CONSTANTS.COLORS.PROJECTILE_FRIENDLY, toneMapped: false }), []);
     const enemyMat = useMemo(() => new THREE.MeshBasicMaterial({ color: CONSTANTS.COLORS.PROJECTILE_ENEMY, toneMapped: false }), []);
+    const glowMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, vertexColors: true }), []);
     const MAX_FRIENDLY = 600;
     const MAX_ENEMY = 900;
+    const MAX_GLOW = 350;
 
     useFrame(() => {
         let orbCount = 0;
@@ -664,6 +694,7 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
         let boltCount = 0;
         let laserCount = 0;
         let enemyCount = 0;
+        let glowCount = 0;
         const entities = engine.entities as Entity[];
 
         for (let i = 0; i < entities.length; i++) {
@@ -705,6 +736,14 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
                     enemyRef.current.setMatrixAt(enemyCount, dummy.matrix);
                     enemyCount++;
                 }
+                if (p.glow && glowRef.current && glowCount < MAX_GLOW) {
+                    const glowScale = width * 1.5;
+                    dummy.scale.set(glowScale, glowScale, glowScale);
+                    dummy.updateMatrix();
+                    glowRef.current.setMatrixAt(glowCount, dummy.matrix);
+                    glowRef.current.setColorAt(glowCount, new THREE.Color(p.glow));
+                    glowCount++;
+                }
                 continue;
             }
 
@@ -745,6 +784,11 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
             enemyRef.current.count = enemyCount;
             enemyRef.current.instanceMatrix.needsUpdate = true;
         }
+        if (glowRef.current) {
+            glowRef.current.count = glowCount;
+            glowRef.current.instanceMatrix.needsUpdate = true;
+            if (glowRef.current.instanceColor) glowRef.current.instanceColor.needsUpdate = true;
+        }
     });
 
     return (
@@ -756,6 +800,7 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
             <instancedMesh ref={boltRef} args={[boltGeom, friendlyMat, MAX_FRIENDLY]} frustumCulled={false} />
             <instancedMesh ref={laserRef} args={[laserGeom, friendlyMat, MAX_FRIENDLY]} frustumCulled={false} />
             <instancedMesh ref={enemyRef} args={[orbGeom, enemyMat, MAX_ENEMY]} frustumCulled={false} />
+            <instancedMesh ref={glowRef} args={[glowGeom, glowMat, MAX_GLOW]} frustumCulled={false} />
         </group>
     );
 });

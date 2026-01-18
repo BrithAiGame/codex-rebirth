@@ -2,7 +2,7 @@
 import { CONSTANTS } from './constants';
 import { 
   Entity, PlayerEntity, EnemyEntity, ProjectileEntity, ItemEntity, BombEntity, RemotePlayerEntity, SkullEntity,
-  EntityType, EnemyType, Direction, Stats, ItemType, GameStatus, Room, Rect, Vector2 
+  EntityType, EnemyType, Direction, Stats, ItemType, GameStatus, Room, Rect, Vector2, BulletShape, ShotMode 
 } from './types';
 import { uuid, checkAABB, distance, normalizeVector, SeededRNG } from './utils';
 import { generateDungeon, carveDoors } from './dungeon';
@@ -17,6 +17,47 @@ import { CHARACTERS } from './config/characters';
 
 const ENEMY_SHOOT_RATE_SCALE = 1 / 0.3;
 const scaleEnemyShootInterval = (base: number) => Math.max(1, Math.round(base * ENEMY_SHOOT_RATE_SCALE));
+
+const FLAME_BOSSES = new Set([
+  'boss_flame_cinder',
+  'boss_flame_pyre',
+  'boss_flame_ember',
+  'boss_flame_scorch',
+  'boss_flame_lava',
+  'boss_flame_ash',
+  'boss_flame_forge',
+  'boss_flame_bloom'
+]);
+const RAY_BOSSES = new Set([
+  'boss_ray_prism',
+  'boss_ray_lumen',
+  'boss_ray_helios',
+  'boss_ray_ion',
+  'boss_ray_glaive',
+  'boss_ray_mirror'
+]);
+const CHARGE_BOSSES = new Set([
+  'boss_charge_bull',
+  'boss_charge_ram',
+  'boss_charge_drill',
+  'boss_charge_stampede',
+  'boss_charge_vanguard',
+  'boss_charge_meteor'
+]);
+const GLOW_BOSSES = new Set([
+  'boss_glow_oracle',
+  'boss_glow_pulse',
+  'boss_glow_comet',
+  'boss_glow_glimmer',
+  'boss_glow_neon'
+]);
+const CHAOS_BOSSES = new Set([
+  'boss_chaos_shard',
+  'boss_chaos_wild',
+  'boss_chaos_crypt',
+  'boss_chaos_flux',
+  'boss_chaos_mirror'
+]);
 
 export class GameEngine {
   // Headless: No Canvas/Context here. 
@@ -1328,7 +1369,13 @@ export class GameEngine {
       this.spawnProjectileFromStats(owner, dir, stats);
   }
 
-  spawnProjectileFromStats(owner: PlayerEntity | EnemyEntity, dir: {x:number, y:number}, stats: Partial<Stats>, chargeLevel?: number) {
+  spawnProjectileFromStats(
+      owner: PlayerEntity | EnemyEntity,
+      dir: {x:number, y:number},
+      stats: Partial<Stats>,
+      chargeLevel?: number,
+      overrides?: { shape?: BulletShape; shotMode?: ShotMode; glow?: string; color?: string }
+  ) {
       const isPlayer = owner.type === EntityType.PLAYER;
       const speed = Math.max(0.6, stats.shotSpeed ?? 2);
       const damage = stats.damage ?? 1;
@@ -1336,9 +1383,9 @@ export class GameEngine {
       const range = Math.max(120, stats.range ?? 260);
       const bulletScale = stats.bulletScale ?? 1;
       const shotSpread = stats.shotSpread ?? 1;
-      const baseShape = isPlayer ? (stats.bulletShape ?? 'orb') : 'orb';
-      const shotMode = stats.shotMode ?? 'normal';
-      const shape = shotMode === 'laser' ? 'laser' : baseShape;
+      const baseShape = stats.bulletShape ?? 'orb';
+      const shotMode = overrides?.shotMode ?? stats.shotMode ?? 'normal';
+      const shape = shotMode === 'laser' ? 'laser' : (overrides?.shape ?? baseShape);
       const pierce = Math.max(0, stats.pierce ?? 0);
       const bounce = Math.max(0, stats.bounce ?? 0);
       const homing = Math.max(0, stats.homing ?? 0);
@@ -1370,7 +1417,7 @@ export class GameEngine {
               h: baseSize,
               velocity: { x: vx * speed, y: vy * speed },
               knockbackVelocity: { x: 0, y: 0 },
-              color: isPlayer ? CONSTANTS.COLORS.PROJECTILE_FRIENDLY : CONSTANTS.COLORS.PROJECTILE_ENEMY,
+              color: overrides?.color || (isPlayer ? CONSTANTS.COLORS.PROJECTILE_FRIENDLY : CONSTANTS.COLORS.PROJECTILE_ENEMY),
               markedForDeletion: false,
               ownerId: owner.id,
               damage,
@@ -1387,7 +1434,8 @@ export class GameEngine {
               gravityScale,
               impactDamage,
               laserLength: shape === 'laser' ? Math.max(1.1, range / 220) : undefined,
-              chargeLevel
+              chargeLevel,
+              glow: overrides?.glow
           };
           this.entities.push(projectile);
       };
@@ -1918,6 +1966,10 @@ export class GameEngine {
       const bossId = e.bossId || 'boss_skull';
       const toPlayer = normalizeVector({ x: target.x - e.x, y: target.y - e.y });
       const speed = e.stats.speed;
+      const fireBossShot = (dir: Vector2, overrides: { shape?: BulletShape; shotMode?: ShotMode; glow?: string; color?: string } = {}, statsOverride?: Partial<Stats>) => {
+          const stats = statsOverride ? { ...e.stats, ...statsOverride } : e.stats;
+          this.spawnProjectileFromStats(e, dir, stats, undefined, overrides);
+      };
 
       if (bossId === 'boss_skull') {
           if (e.timer % 6 === 0) {
@@ -2020,6 +2072,102 @@ export class GameEngine {
           }
           if (e.timer % 240 === 0) {
               this.fireRadialShots(e, 12, 0);
+          }
+          return;
+      }
+
+      if (FLAME_BOSSES.has(bossId)) {
+          e.bossSpin = (e.bossSpin || 0) + 0.04;
+          const orbitDist = 150;
+          const orbitX = target.x + Math.cos(e.bossSpin) * orbitDist;
+          const orbitY = target.y + Math.sin(e.bossSpin) * orbitDist;
+          const dir = normalizeVector({ x: orbitX - e.x, y: orbitY - e.y });
+          e.velocity = { x: dir.x * speed, y: dir.y * speed };
+          if (e.timer % e.stats.fireRate === 0) {
+              const flameStats = { shotSpeed: e.stats.shotSpeed * 1.1, range: e.stats.range * 0.9, explosive: 0.2 };
+              this.fireSpreadShots(e, toPlayer, 5, 0.22);
+              fireBossShot(toPlayer, { shape: 'bolt', glow: '#fb923c', color: '#fb7185' }, flameStats);
+          }
+          return;
+      }
+
+      if (RAY_BOSSES.has(bossId)) {
+          const minDist = 140;
+          const maxDist = 220;
+          if (distToPlayer < minDist) {
+              e.velocity = { x: -toPlayer.x * speed, y: -toPlayer.y * speed };
+          } else if (distToPlayer > maxDist) {
+              e.velocity = { x: toPlayer.x * speed, y: toPlayer.y * speed };
+          } else {
+              e.velocity = { x: 0, y: 0 };
+          }
+          if (e.timer % e.stats.fireRate === 0) {
+              const rayStats = { range: e.stats.range * 1.2, shotSpeed: e.stats.shotSpeed * 1.05 };
+              fireBossShot(toPlayer, { shotMode: 'laser', glow: '#38bdf8', color: '#60a5fa' }, rayStats);
+          }
+          return;
+      }
+
+      if (CHARGE_BOSSES.has(bossId)) {
+          if (e.aiState === 'IDLE') {
+              e.velocity = { x: 0, y: 0 };
+              if (e.timer > 90) {
+                  e.aiState = 'ATTACK';
+                  e.timer = 0;
+                  e.velocity = { x: toPlayer.x * speed * 5.2, y: toPlayer.y * speed * 5.2 };
+              }
+          } else if (e.aiState === 'ATTACK') {
+              if (e.timer > 20) {
+                  e.aiState = 'COOLDOWN';
+                  e.timer = 0;
+                  this.fireRadialShots(e, 6, Math.PI / 6);
+              }
+          } else if (e.aiState === 'COOLDOWN') {
+              e.velocity = { x: 0, y: 0 };
+              if (e.timer > 50) {
+                  e.aiState = 'IDLE';
+                  e.timer = 0;
+              }
+          }
+          if (e.timer % 60 === 0) {
+              fireBossShot(toPlayer, { shape: 'shard', glow: '#fca5a5', color: '#f97316' }, { shotSpeed: e.stats.shotSpeed * 0.9 });
+          }
+          return;
+      }
+
+      if (GLOW_BOSSES.has(bossId)) {
+          const minDist = 130;
+          const maxDist = 210;
+          if (distToPlayer < minDist) {
+              e.velocity = { x: -toPlayer.x * speed, y: -toPlayer.y * speed };
+          } else if (distToPlayer > maxDist) {
+              e.velocity = { x: toPlayer.x * speed, y: toPlayer.y * speed };
+          } else {
+              e.velocity = { x: 0, y: 0 };
+          }
+          if (e.timer % e.stats.fireRate === 0) {
+              const glowStats = { shotSpeed: e.stats.shotSpeed * 0.95, range: e.stats.range * 1.05 };
+              this.fireSpreadShots(e, toPlayer, 4, 0.18);
+              fireBossShot(toPlayer, { shape: 'ring', glow: '#fde68a', color: '#fcd34d' }, glowStats);
+          }
+          return;
+      }
+
+      if (CHAOS_BOSSES.has(bossId)) {
+          e.bossSpin = (e.bossSpin || 0) + 0.06;
+          if (e.timer % 90 === 0) {
+              const phase = (e.bossPhase || 0) % 3;
+              if (phase === 0) {
+                  this.fireRadialShots(e, 10, e.bossSpin || 0);
+              } else if (phase === 1) {
+                  fireBossShot(toPlayer, { shotMode: 'laser', glow: '#a78bfa', color: '#a78bfa' }, { range: e.stats.range * 0.9 });
+              } else {
+                  this.fireSpreadShots(e, toPlayer, 6, 0.2);
+              }
+              e.bossPhase = (e.bossPhase || 0) + 1;
+          }
+          if (e.timer % 6 === 0) {
+              e.velocity = { x: toPlayer.x * speed * 0.6, y: toPlayer.y * speed * 0.6 };
           }
           return;
       }

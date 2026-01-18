@@ -4,6 +4,7 @@ import { CONSTANTS } from './constants';
 import { SPRITES } from './sprites';
 import { ROOM_THEMES } from './config/themes';
 import { ITEMS, DROPS } from './config/items';
+import { BOSSES } from './config/enemies';
 
 export type SpriteName = keyof typeof SPRITES;
 
@@ -274,6 +275,22 @@ export class AssetLoader {
         const config = ITEMS.find(i => i.sprite === spriteName) || DROPS.find(d => d.sprite === spriteName);
         const palette = buildItemPalette(config?.color || P.ITEM_GOLD);
         register(spriteName, this.createCanvas(sprite, palette, CONSTANTS.ITEM_SIZE));
+    });
+
+    // Boss sigils (dynamic palettes)
+    const bossSigils = new Set<string>();
+    BOSSES.forEach(boss => {
+        if (boss.sprite.startsWith('BOSS_SIGIL_')) {
+            bossSigils.add(boss.sprite);
+        }
+    });
+    bossSigils.forEach(spriteName => {
+        const sprite = SPRITES[spriteName as keyof typeof SPRITES];
+        if (!sprite) return;
+        const config = BOSSES.find(b => b.sprite === spriteName);
+        const palette = buildItemPalette(config?.color || P.BOSS_MAIN);
+        const size = config?.size ?? 96;
+        register(spriteName, this.createCanvas(sprite, palette, size));
     });
 
     // Pedestal  
