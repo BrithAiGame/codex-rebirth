@@ -4,7 +4,7 @@ import { CONSTANTS } from './constants';
 import { SPRITES } from './sprites';
 import { ROOM_THEMES } from './config/themes';
 import { ITEMS, DROPS } from './config/items';
-import { BOSSES } from './config/enemies';
+import { BOSSES, ENEMIES } from './config/enemies';
 
 export type SpriteName = keyof typeof SPRITES;
 
@@ -290,6 +290,22 @@ export class AssetLoader {
         const config = BOSSES.find(b => b.sprite === spriteName);
         const palette = buildItemPalette(config?.color || P.BOSS_MAIN);
         const size = config?.size ?? 96;
+        register(spriteName, this.createCanvas(sprite, palette, size));
+    });
+
+    // Enemy sigils (dynamic palettes)
+    const enemySigils = new Set<string>();
+    ENEMIES.forEach(enemy => {
+        if (enemy.sprite.startsWith('ENEMY_SIGIL_')) {
+            enemySigils.add(enemy.sprite);
+        }
+    });
+    enemySigils.forEach(spriteName => {
+        const sprite = SPRITES[spriteName as keyof typeof SPRITES];
+        if (!sprite) return;
+        const config = ENEMIES.find(e => e.sprite === spriteName);
+        const palette = buildItemPalette(config?.color || P.ENEMY_RED_MAIN);
+        const size = config?.size ?? CONSTANTS.ENEMY_SIZE;
         register(spriteName, this.createCanvas(sprite, palette, size));
     });
 

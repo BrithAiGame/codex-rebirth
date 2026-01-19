@@ -58,6 +58,32 @@ const CHAOS_BOSSES = new Set([
   'boss_chaos_flux',
   'boss_chaos_mirror'
 ]);
+const FLAME_ENEMIES = new Set([
+  'ember_imp',
+  'flare_moth',
+  'cinder_brute',
+  'ash_hound',
+  'pyro_gunner',
+  'magma_ram',
+  'emberling',
+  'plague_bloom'
+]);
+const RAY_ENEMIES = new Set([
+  'prism_wisp',
+  'lumen_spire',
+  'ion_hawk',
+  'ray_drone',
+  'mirror_slasher',
+  'beam_turtle'
+]);
+const GLOW_BULLET_ENEMIES = new Set([
+  'shard_mite',
+  'glow_orb',
+  'neon_sentry',
+  'halo_serpent',
+  'starling',
+  'void_pulse'
+]);
 
 export class GameEngine {
   // Headless: No Canvas/Context here. 
@@ -1366,6 +1392,27 @@ export class GameEngine {
   spawnProjectile(owner: PlayerEntity | EnemyEntity, dir: {x:number, y:number}) {
       const isPlayer = owner.type === EntityType.PLAYER;
       const stats = isPlayer ? (owner as PlayerEntity).stats : (owner as EnemyEntity).stats;
+      if (!isPlayer) {
+          const enemy = owner as EnemyEntity;
+          const enemyId = enemy.enemyId;
+          if (enemyId && FLAME_ENEMIES.has(enemyId)) {
+              const overrides = { shape: 'bolt' as BulletShape, glow: '#fb923c', color: '#fb7185' };
+              const flameStats = { shotSpeed: stats.shotSpeed * 1.05, range: stats.range * 0.9, explosive: 0.15 };
+              this.spawnProjectileFromStats(owner, dir, { ...stats, ...flameStats }, undefined, overrides);
+              return;
+          }
+          if (enemyId && RAY_ENEMIES.has(enemyId)) {
+              const overrides = { shotMode: 'laser' as ShotMode, glow: '#60a5fa', color: '#93c5fd' };
+              const rayStats = { range: stats.range * 1.2, shotSpeed: stats.shotSpeed * 1.05 };
+              this.spawnProjectileFromStats(owner, dir, { ...stats, ...rayStats }, undefined, overrides);
+              return;
+          }
+          if (enemyId && GLOW_BULLET_ENEMIES.has(enemyId)) {
+              const overrides = { shape: 'ring' as BulletShape, glow: '#fde68a', color: '#fcd34d' };
+              this.spawnProjectileFromStats(owner, dir, stats, undefined, overrides);
+              return;
+          }
+      }
       this.spawnProjectileFromStats(owner, dir, stats);
   }
 

@@ -25,6 +25,13 @@ const MAX_PARTICLES = 1800;
 const AMBIENT_PARTICLES = 120;
 const MAX_EXPLOSIONS = 24;
 
+const buildEnemyPalette = (color: string) => {
+    const base = new THREE.Color(color);
+    const shadow = base.clone().multiplyScalar(0.6);
+    const highlight = base.clone().lerp(new THREE.Color('#ffffff'), 0.45);
+    return ['', `#${base.getHexString()}`, `#${shadow.getHexString()}`, `#${highlight.getHexString()}`];
+};
+
 const ENEMY_VARIANTS: Record<string, { sprite: keyof typeof SPRITES; palette: string[] }> = {
     mantis: {
         sprite: 'ENEMY_MANTIS',
@@ -105,6 +112,126 @@ const ENEMY_VARIANTS: Record<string, { sprite: keyof typeof SPRITES; palette: st
     seedling: {
         sprite: 'ENEMY_SEEDLING',
         palette: ['', CONSTANTS.PALETTE.ENEMY_SEEDLING_MAIN, CONSTANTS.PALETTE.ENEMY_SEEDLING_DARK, CONSTANTS.PALETTE.ENEMY_SEEDLING_HIGHLIGHT]
+    },
+    ember_imp: {
+        sprite: 'ENEMY_SIGIL_EMBERIMP',
+        palette: buildEnemyPalette('#fb7185')
+    },
+    flare_moth: {
+        sprite: 'ENEMY_SIGIL_FLAREMOTH',
+        palette: buildEnemyPalette('#f97316')
+    },
+    cinder_brute: {
+        sprite: 'ENEMY_SIGIL_CINDERBRUTE',
+        palette: buildEnemyPalette('#ef4444')
+    },
+    ash_hound: {
+        sprite: 'ENEMY_SIGIL_ASHHOUND',
+        palette: buildEnemyPalette('#fca5a5')
+    },
+    pyro_gunner: {
+        sprite: 'ENEMY_SIGIL_PYROGUNNER',
+        palette: buildEnemyPalette('#fb923c')
+    },
+    magma_ram: {
+        sprite: 'ENEMY_SIGIL_MAGMARAM',
+        palette: buildEnemyPalette('#f97316')
+    },
+    prism_wisp: {
+        sprite: 'ENEMY_SIGIL_PRISMWISP',
+        palette: buildEnemyPalette('#60a5fa')
+    },
+    lumen_spire: {
+        sprite: 'ENEMY_SIGIL_LUMENSPIRE',
+        palette: buildEnemyPalette('#93c5fd')
+    },
+    ion_hawk: {
+        sprite: 'ENEMY_SIGIL_IONHAWK',
+        palette: buildEnemyPalette('#a5b4fc')
+    },
+    ray_drone: {
+        sprite: 'ENEMY_SIGIL_RAYDRONE',
+        palette: buildEnemyPalette('#7dd3fc')
+    },
+    mirror_slasher: {
+        sprite: 'ENEMY_SIGIL_MIRRORSLASH',
+        palette: buildEnemyPalette('#e0e7ff')
+    },
+    beam_turtle: {
+        sprite: 'ENEMY_SIGIL_BEAMTURTLE',
+        palette: buildEnemyPalette('#94a3b8')
+    },
+    bull_charger: {
+        sprite: 'ENEMY_SIGIL_BULLCHARGER',
+        palette: buildEnemyPalette('#9ca3af')
+    },
+    ram_guard: {
+        sprite: 'ENEMY_SIGIL_RAMGUARD',
+        palette: buildEnemyPalette('#d1d5db')
+    },
+    spike_boar: {
+        sprite: 'ENEMY_SIGIL_SPIKEBOAR',
+        palette: buildEnemyPalette('#fca5a5')
+    },
+    thunder_stag: {
+        sprite: 'ENEMY_SIGIL_THUNDERSTAG',
+        palette: buildEnemyPalette('#a78bfa')
+    },
+    shard_mite: {
+        sprite: 'ENEMY_SIGIL_SHARDMITE',
+        palette: buildEnemyPalette('#fca5a5')
+    },
+    glow_orb: {
+        sprite: 'ENEMY_SIGIL_GLOWORB',
+        palette: buildEnemyPalette('#fde68a')
+    },
+    neon_sentry: {
+        sprite: 'ENEMY_SIGIL_NEONSENTRY',
+        palette: buildEnemyPalette('#22d3ee')
+    },
+    halo_serpent: {
+        sprite: 'ENEMY_SIGIL_HALOSERPENT',
+        palette: buildEnemyPalette('#fcd34d')
+    },
+    emberling: {
+        sprite: 'ENEMY_SIGIL_EMBERLING',
+        palette: buildEnemyPalette('#fb7185')
+    },
+    frost_fang: {
+        sprite: 'ENEMY_SIGIL_FROSTFANG',
+        palette: buildEnemyPalette('#7dd3fc')
+    },
+    vine_mauler: {
+        sprite: 'ENEMY_SIGIL_VINEMAULER',
+        palette: buildEnemyPalette('#22c55e')
+    },
+    stone_warden: {
+        sprite: 'ENEMY_SIGIL_STONEWARDEN',
+        palette: buildEnemyPalette('#a3a3a3')
+    },
+    galeskipper: {
+        sprite: 'ENEMY_SIGIL_GALESKIPPER',
+        palette: buildEnemyPalette('#93c5fd')
+    },
+    gloom_stalker: {
+        sprite: 'ENEMY_SIGIL_GLOOMSTALKER',
+        palette: buildEnemyPalette('#64748b')
+    },
+    starling: {
+        sprite: 'ENEMY_SIGIL_STARLING',
+        palette: buildEnemyPalette('#fcd34d')
+    },
+    dusk_reaver: {
+        sprite: 'ENEMY_SIGIL_DUSKREAVER',
+        palette: buildEnemyPalette('#475569')
+    },
+    plague_bloom: {
+        sprite: 'ENEMY_SIGIL_PLAGUEBLOOM',
+        palette: buildEnemyPalette('#84cc16')
+    },
+    void_pulse: {
+        sprite: 'ENEMY_SIGIL_VOIDPULSE',
+        palette: buildEnemyPalette('#a855f7')
     }
 };
 
@@ -130,6 +257,32 @@ const GLOW_BOSS_MODELS = new Set([
     'boss_flame_cinder',
     'boss_flame_pyre',
     'boss_flame_ember'
+]);
+const LAYERED_BOSS_MODELS = new Set([
+    'boss_flame_forge',
+    'boss_flame_lava',
+    'boss_ray_lumen',
+    'boss_ray_mirror',
+    'boss_charge_ram',
+    'boss_charge_stampede',
+    'boss_chaos_crypt',
+    'boss_chaos_flux'
+]);
+const GLOW_ENEMY_MODELS = new Set([
+    'shard_mite',
+    'glow_orb',
+    'neon_sentry',
+    'halo_serpent',
+    'starling',
+    'void_pulse'
+]);
+const LAYERED_ENEMY_MODELS = new Set([
+    'cinder_brute',
+    'stone_warden',
+    'vine_mauler',
+    'beam_turtle',
+    'magma_ram',
+    'ram_guard'
 ]);
 
 type Particle = {
@@ -379,21 +532,14 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
 
     const { spriteMatrix, palette } = useMemo(() => getEntityAssetData(entity, engine), [entity.type, (entity as any).itemType, (entity as any).enemyType, engine.characterId]);
     const isPlayerEntity = entity.type === EntityType.PLAYER || entity.type === EntityType.REMOTE_PLAYER;
+    const enemyId = entity.type === EntityType.ENEMY ? (entity as EnemyEntity).enemyId : undefined;
     const bossId = entity.type === EntityType.ENEMY ? (entity as EnemyEntity).bossId : undefined;
     const bossConfig = bossId ? BOSSES.find(b => b.id === bossId) : undefined;
     const showBossGlow = !!bossId && GLOW_BOSS_MODELS.has(bossId);
+    const showEnemyGlow = !!enemyId && GLOW_ENEMY_MODELS.has(enemyId);
     const isBossEntity = entity.type === EntityType.ENEMY && (entity as EnemyEntity).enemyType === EnemyType.BOSS;
-    const LAYERED_BOSSES = new Set([
-        'boss_flame_forge',
-        'boss_flame_lava',
-        'boss_ray_lumen',
-        'boss_ray_mirror',
-        'boss_charge_ram',
-        'boss_charge_stampede',
-        'boss_chaos_crypt',
-        'boss_chaos_flux'
-    ]);
-    const isLayeredBoss = !!bossId && LAYERED_BOSSES.has(bossId);
+    const isLayeredBoss = !!bossId && LAYERED_BOSS_MODELS.has(bossId);
+    const isLayeredEnemy = !!enemyId && LAYERED_ENEMY_MODELS.has(enemyId);
     const bossGlowColor = bossConfig?.color || '#ffffff';
 
     useFrame((state) => {
@@ -664,7 +810,13 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
                     <meshBasicMaterial color={bossGlowColor} transparent opacity={0.35} blending={THREE.AdditiveBlending} />
                 </mesh>
             )}
-            {isBossEntity && isLayeredBoss && (
+            {showEnemyGlow && (
+                <mesh>
+                    <sphereGeometry args={[width * 0.7, 10, 10]} />
+                    <meshBasicMaterial color={palette[1] || '#ffffff'} transparent opacity={0.3} blending={THREE.AdditiveBlending} />
+                </mesh>
+            )}
+            {(isBossEntity && isLayeredBoss) && (
                 <>
                     <group position={[0, 0.05, -width * 0.08]}>
                         <VoxelMesh 
@@ -684,10 +836,30 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
                     </group>
                 </>
             )}
+            {(!isBossEntity && isLayeredEnemy) && (
+                <>
+                    <group position={[0, 0.04, -width * 0.06]}>
+                        <VoxelMesh 
+                            spriteMatrix={spriteMatrix} 
+                            colors={palette} 
+                            scaleFactor={width * 1.04} 
+                            flash={!!isFlash} 
+                        />
+                    </group>
+                    <group position={[0, -0.03, width * 0.06]}>
+                        <VoxelMesh 
+                            spriteMatrix={spriteMatrix} 
+                            colors={palette} 
+                            scaleFactor={width * 0.96} 
+                            flash={!!isFlash} 
+                        />
+                    </group>
+                </>
+            )}
             <VoxelMesh 
                 spriteMatrix={spriteMatrix} 
                 colors={palette} 
-                scaleFactor={isBossEntity && isLayeredBoss ? width * 1.08 : width} 
+                scaleFactor={(isBossEntity && isLayeredBoss) || (!isBossEntity && isLayeredEnemy) ? width * 1.08 : width} 
                 flash={!!isFlash} 
             />
         </group>
