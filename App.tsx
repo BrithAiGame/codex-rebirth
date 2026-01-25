@@ -305,6 +305,7 @@ export default function App() {
     inventory?: ItemType[];
     keys?: number;
     bombs?: number;
+    coins?: number;
     screenFlashTimer?: number;
     cameraShakeTimer?: number;
   } | null>(null);
@@ -335,6 +336,19 @@ export default function App() {
   const [codexSelection, setCodexSelection] = useState(0);
   const [itemTooltip, setItemTooltip] = useState<{ name: string; desc: string; x: number; y: number } | null>(null);
   const [deadListVersion, setDeadListVersion] = useState(0);
+  const loadProgress = () => {
+      if (typeof window === 'undefined') return { bossClears: 0 };
+      try {
+          const raw = localStorage.getItem('birth-progress');
+          if (!raw) return { bossClears: 0 };
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return { bossClears: 0 };
+          return { bossClears: Number(parsed.bossClears) || 0 };
+      } catch {
+          return { bossClears: 0 };
+      }
+  };
+  const [progress, setProgress] = useState(loadProgress());
   const lastFloorBroadcastRef = useRef<number | null>(null);
   const isOnlineSessionRef = useRef(false);
   const wsRef = useRef<WebSocket | null>(null);
@@ -382,6 +396,11 @@ export default function App() {
       const x = tooltipClamp(e.clientX + 16, padding, window.innerWidth - maxWidth - padding);
       const y = tooltipClamp(e.clientY - 12, padding, window.innerHeight - maxHeight - padding);
       setItemTooltip({ name, desc, x, y });
+  };
+  const isCharacterUnlocked = (id: string) => {
+      if (id === 'sniper') return progress.bossClears >= 1;
+      if (id === 'void') return progress.bossClears >= 3;
+      return true;
   };
 
   const [settings, setSettings] = useState<Settings>(() => {
@@ -903,8 +922,19 @@ export default function App() {
       sendWs('game.revive', { playerIds, x: reviveX, y: reviveY });
   }, [gameStats?.currentRoomPos, gameStats?.floor, isOnlineSession, deadListVersion]);
 
+  useEffect(() => {
+      if (gameStats?.notification === 'NOTIF_UNLOCK_PROGRESS') {
+          setProgress(loadProgress());
+      }
+  }, [gameStats?.notification]);
+
   const startGame = () => {
     if (engineRef.current) {
+      if (!isCharacterUnlocked(CHARACTERS[selectedCharIndex].id)) {
+        engineRef.current.notification = 'NOTIF_LOCKED_CHAR';
+        engineRef.current.notificationTimer = 90;
+        return;
+      }
       setIsOnlineSession(false);
       engineRef.current.startNewGame(CHARACTERS[selectedCharIndex].id, DIFFICULTY_OPTIONS[difficultyIndex].id);
       setStatus(GameStatus.PLAYING);
@@ -1895,6 +1925,7 @@ export default function App() {
   }, [status, showSettings, menuSelection, waitingForKey, selectedCharIndex, settingsSelection, settings, gameStats, onlineView, localSlot, codexView, codexSelection]);
 
   const selectedChar = CHARACTERS[selectedCharIndex];
+  const selectedCharUnlocked = isCharacterUnlocked(selectedChar.id);
   const isInGame = status === GameStatus.PLAYING || status === GameStatus.PAUSED;
 
   const getBtnClass = (index: number) => `px-8 py-3 mb-2 md:mb-4 font-bold text-xl border-4 transition-all duration-75 transform text-center w-64 md:w-80 ${
@@ -2012,6 +2043,7 @@ export default function App() {
                           <AttributePill icon="🏃" value={`${speed}`} title="Speed" />
                           <AttributePill icon="💥" value={`${knockback}`} title="Knockback" />
                           <AttributePill icon="🔑" value={`${gameStats?.keys ?? 0}`} title="Keys" />
+                          <AttributePill icon="🪙" value={`${gameStats?.coins ?? 0}`} title="Coins" />
                           <AttributePill icon="💣" value={`${gameStats?.bombs ?? 0}`} title="Bombs" />
                           <AttributePill icon="⏱️" value={`${(() => {
                               const total = Math.floor(gameStats?.gameTimeSeconds || 0);
@@ -2107,11 +2139,21 @@ export default function App() {
                             </div>
                         )}
 
+                        {/* STATUS NOTIFICATION */}
+                        {isInGame && gameStats && gameStats.notification && (
+                            <div className="absolute top-20 left-1/2 transform -translate-x-1/2 z-40 px-4 py-2 bg-black/85 border border-cyan-400/70 rounded-full shadow-[0_0_18px_rgba(34,211,238,0.35)]">
+                                <div className="text-cyan-200 font-bold tracking-widest text-sm md:text-base">{t(gameStats.notification as string)}</div>
+                            </div>
+                        )}
+
                         {/* PICKUP NOTIFICATION */}
                         {gameStats && gameStats.nearbyItem && (
                             <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-black/95 border border-amber-500 px-4 py-2 rounded text-center z-40 shadow-xl min-w-[200px]">
                                 <div className="text-amber-400 font-bold text-lg">{t(gameStats.nearbyItem.name as string)}</div>
                                 <div className="text-gray-400 text-sm">{t(gameStats.nearbyItem.desc as string)}</div>
+                                {gameStats.nearbyItem.costCoins ? (
+                                    <div className="text-yellow-400 text-sm font-bold mt-1">🪙 {gameStats.nearbyItem.costCoins}</div>
+                                ) : null}
                             </div>
                         )}
 
@@ -2353,9 +2395,12 @@ export default function App() {
                                     <div className="w-full grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 mb-8">
                                         <div className="text-left space-y-3">
                                             <div className="text-3xl font-black text-cyan-400">{t(selectedChar.nameKey)}</div>
+                                            {!selectedCharUnlocked && (
+                                                <div className="text-sm font-bold text-red-400 tracking-widest">{t('LOCKED')}</div>
+                                            )}
                                             <div className="text-gray-300 text-sm flex items-start gap-2">
                                                 <span className="text-yellow-400">INFO</span>
-                                                <span>{t(selectedChar.descKey)}</span>
+                                                <span>{selectedCharUnlocked ? t(selectedChar.descKey) : t('UNLOCK_HINT')}</span>
                                             </div>
                                             <div className="flex flex-wrap gap-2 text-xs font-bold text-gray-300">
                                                 <span className="px-2 py-1 border border-gray-700 rounded">HP {Math.ceil(selectedChar.baseStats.hp / 2)}</span>
@@ -2369,8 +2414,15 @@ export default function App() {
                                         <div className="flex items-center gap-6 justify-center">
                                             <button onClick={() => setSelectedCharIndex(p => (p - 1 + CHARACTERS.length) % CHARACTERS.length)} className="text-6xl text-gray-600 hover:text-white">&lt;</button>
                                             <div className="text-center">
-                                                <div className="w-32 h-32 mx-auto bg-gray-800 rounded-full mb-3 flex items-center justify-center border-4 border-gray-700 overflow-hidden">
-                                                    <div className="transform scale-[2.5]"><SpritePreview spriteName={selectedChar.sprite} assetLoader={uiAssetLoader} /></div>
+                                                <div className="w-32 h-32 mx-auto bg-gray-800 rounded-full mb-3 flex items-center justify-center border-4 border-gray-700 overflow-hidden relative">
+                                                    <div className={`transform scale-[2.5] ${selectedCharUnlocked ? '' : 'opacity-30'}`}>
+                                                        <SpritePreview spriteName={selectedChar.sprite} assetLoader={uiAssetLoader} />
+                                                    </div>
+                                                    {!selectedCharUnlocked && (
+                                                        <div className="absolute inset-0 flex items-center justify-center bg-black/70 text-red-300 text-xs font-bold tracking-widest">
+                                                            {t('LOCKED')}
+                                                        </div>
+                                                    )}
                                                 </div>
                                                 <div className="text-xs text-gray-500 uppercase tracking-widest">{t('CHARACTER_SELECT')}</div>
                                             </div>
@@ -2404,7 +2456,13 @@ export default function App() {
                                     </div>
 
                                     <div className="mt-8 flex flex-col items-center">
-                                        <button className="px-10 py-3 bg-white text-black font-black text-2xl hover:bg-cyan-400 transition-colors" onClick={startGame}>{t('START_RUN')}</button>
+                                        <button
+                                            className={`px-10 py-3 font-black text-2xl transition-colors ${selectedCharUnlocked ? 'bg-white text-black hover:bg-cyan-400' : 'bg-gray-700 text-gray-400 cursor-not-allowed'}`}
+                                            onClick={startGame}
+                                            disabled={!selectedCharUnlocked}
+                                        >
+                                            {t('START_RUN')}
+                                        </button>
                                         <button className="mt-4 text-gray-500 hover:text-white underline" onClick={() => setStatus(GameStatus.MENU)}>{t('CANCEL')}</button>
                                     </div>
                                 </div>
@@ -2532,7 +2590,7 @@ export default function App() {
                                         const isHidden = r.type === 'HIDDEN';
                                         return (
                                         <div key={i} 
-                                            className={`absolute border border-black/20 rounded-sm flex items-center justify-center text-[10px] font-bold ${isCurrent ? 'z-10 shadow-[0_0_8px_rgba(255,255,255,0.8)]' : ''} ${isHidden ? 'bg-[#0b1b3f] text-slate-200' : r.visited ? (r.type === 'BOSS' ? 'bg-red-900' : r.type === 'ITEM' ? 'bg-amber-600' : r.type === 'CHEST' ? 'bg-yellow-500' : r.type === 'DEVIL' ? 'bg-rose-700' : 'bg-gray-600') : 'bg-gray-800'} ${isCurrent && isHidden ? 'ring-1 ring-cyan-200/70' : ''} ${isCurrent && !isHidden ? 'bg-white text-black' : ''}`}
+                                            className={`absolute border border-black/20 rounded-sm flex items-center justify-center text-[10px] font-bold ${isCurrent ? 'z-10 shadow-[0_0_8px_rgba(255,255,255,0.8)]' : ''} ${isHidden ? 'bg-[#0b1b3f] text-slate-200' : r.visited ? (r.type === 'BOSS' ? 'bg-red-900' : r.type === 'ITEM' ? 'bg-amber-600' : r.type === 'CHEST' ? 'bg-yellow-500' : r.type === 'DEVIL' ? 'bg-rose-700' : r.type === 'ELITE' ? 'bg-orange-700' : r.type === 'EVENT' ? 'bg-purple-700' : r.type === 'SHOP' ? 'bg-emerald-700' : 'bg-gray-600') : 'bg-gray-800'} ${isCurrent && isHidden ? 'ring-1 ring-cyan-200/70' : ''} ${isCurrent && !isHidden ? 'bg-white text-black' : ''}`}
                                             style={{ left: (r.x - minX)*cellSize, top: (r.y - minY)*cellSize, width: cellSize, height: cellSize }} 
                                         >
                                             {isHidden ? '?' : ''}
@@ -2590,7 +2648,7 @@ export default function App() {
                                         const isCurrent = r.x === gameStats.currentRoomPos.x && r.y === gameStats.currentRoomPos.y;
                                         const isHidden = r.type === 'HIDDEN';
                                         return (
-                                        <div key={i} className={`absolute w-3 h-3 rounded-sm flex items-center justify-center text-[8px] font-bold ${isHidden ? 'bg-[#0b1b3f] text-slate-200' : r.visited ? 'bg-gray-500' : 'bg-gray-800'} ${isCurrent && !isHidden ? 'bg-white text-black' : ''} ${isCurrent && isHidden ? 'ring-1 ring-cyan-200/70' : ''}`}
+                                        <div key={i} className={`absolute w-3 h-3 rounded-sm flex items-center justify-center text-[8px] font-bold ${isHidden ? 'bg-[#0b1b3f] text-slate-200' : r.visited ? (r.type === 'BOSS' ? 'bg-red-800' : r.type === 'ITEM' ? 'bg-amber-700' : r.type === 'CHEST' ? 'bg-yellow-600' : r.type === 'DEVIL' ? 'bg-rose-700' : r.type === 'ELITE' ? 'bg-orange-700' : r.type === 'EVENT' ? 'bg-purple-700' : r.type === 'SHOP' ? 'bg-emerald-700' : 'bg-gray-500') : 'bg-gray-800'} ${isCurrent && !isHidden ? 'bg-white text-black' : ''} ${isCurrent && isHidden ? 'ring-1 ring-cyan-200/70' : ''}`}
                                              style={{ left: (r.x - minX)*12, top: (r.y - minY)*12 }}>
                                             {isHidden ? '?' : ''}
                                         </div>

@@ -453,10 +453,7 @@ const getEntityAssetData = (e: Entity, engine: GameEngine) => {
         if (variant) {
             spriteMatrix = SPRITES[variant.sprite];
             palette = variant.palette;
-            return { spriteMatrix, palette };
-        }
-        
-        if (en.enemyType === 'CHASER') {
+        } else if (en.enemyType === 'CHASER') {
             spriteMatrix = SPRITES.ENEMY_CHASER;
             palette = ['', P.ENEMY_RED_MAIN, P.ENEMY_RED_DARK, '#ffffff'];
         } else if (en.enemyType === 'SHOOTER') {
@@ -484,6 +481,9 @@ const getEntityAssetData = (e: Entity, engine: GameEngine) => {
         } else if (en.enemyType === 'ORBITER') {
              spriteMatrix = SPRITES.ENEMY_CHASER;
              palette = ['', '#db2777', '#be185d', '#fff']; // Pink
+        }
+        if (en.elite && en.enemyType !== 'BOSS') {
+            palette = buildEnemyPalette('#f59e0b');
         }
     } else if (e.type === EntityType.ITEM) {
         const it = e as ItemEntity;

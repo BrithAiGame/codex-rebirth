@@ -35,6 +35,7 @@ export interface ItemConfig {
   stats: StatsModifier;
   isPickup?: boolean; // If true, consumed immediately (like hearts)
   glow?: string;
+  tags?: string[];
 }
 
 export const ITEMS: ItemConfig[] = [
@@ -196,7 +197,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#e2e8f0',
     sprite: 'ITEM_SIGIL_NEEDLE',
     weight: 8,
-    stats: { pierce: 1 }
+    stats: { pierce: 1 },
+    tags: ['pierce']
   },
   {
     id: 'drill_core',
@@ -206,7 +208,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#f97316',
     sprite: 'ITEM_SIGIL_DRILL',
     weight: 6,
-    stats: { pierce: 2, shotSpeed: 0.6 }
+    stats: { pierce: 2, shotSpeed: 0.6 },
+    tags: ['pierce']
   },
   {
     id: 'ricochet_rune',
@@ -216,7 +219,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#60a5fa',
     sprite: 'ITEM_SIGIL_RICOCHET',
     weight: 7,
-    stats: { bounce: 1 }
+    stats: { bounce: 1 },
+    tags: ['bounce']
   },
   {
     id: 'mirror_core',
@@ -226,7 +230,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#a78bfa',
     sprite: 'ITEM_SIGIL_MIRROR',
     weight: 5,
-    stats: { bounce: 2, shotSpeed: 0.3 }
+    stats: { bounce: 2, shotSpeed: 0.3 },
+    tags: ['bounce']
   },
   {
     id: 'homing_eye',
@@ -236,7 +241,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#fb7185',
     sprite: 'ITEM_SIGIL_HOMING',
     weight: 6,
-    stats: { homing: 0.35 }
+    stats: { homing: 0.35 },
+    tags: ['homing']
   },
   {
     id: 'seeker_gem',
@@ -246,7 +252,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#22c55e',
     sprite: 'ITEM_SIGIL_SEEKER',
     weight: 4,
-    stats: { homing: 0.6, range: 1.1 }
+    stats: { homing: 0.6, range: 1.1 },
+    tags: ['homing']
   },
   {
     id: 'blast_cap',
@@ -256,7 +263,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#f97316',
     sprite: 'ITEM_SIGIL_BLAST',
     weight: 6,
-    stats: { explosive: 36 }
+    stats: { explosive: 36 },
+    tags: ['explosive']
   },
   {
     id: 'hellfire_orb',
@@ -267,7 +275,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_HELLFIRE',
     weight: 4,
     stats: { explosive: 60, impactDamage: 1 },
-    glow: '#f97316'
+    glow: '#f97316',
+    tags: ['explosive']
   },
   {
     id: 'chain_relay',
@@ -277,7 +286,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#38bdf8',
     sprite: 'ITEM_SIGIL_CHAIN',
     weight: 6,
-    stats: { chain: 1 }
+    stats: { chain: 1 },
+    tags: ['chain']
   },
   {
     id: 'storm_relay',
@@ -288,7 +298,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_STORM',
     weight: 4,
     stats: { chain: 2, damage: 1.05 },
-    glow: '#38bdf8'
+    glow: '#38bdf8',
+    tags: ['chain']
   },
   {
     id: 'gravity_glove',
@@ -319,7 +330,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_LASER',
     weight: 4,
     stats: { shotMode: 'laser', range: 1.2 },
-    glow: '#22d3ee'
+    glow: '#22d3ee',
+    tags: ['laser']
   },
   {
     id: 'charge_coil',
@@ -330,7 +342,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_CHARGE',
     weight: 5,
     stats: { shotMode: 'charge', chargeRate: 0.4 },
-    glow: '#facc15'
+    glow: '#facc15',
+    tags: ['charge']
   },
   {
     id: 'overclock_core',
@@ -533,7 +546,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#38bdf8',
     sprite: 'ITEM_SIGIL_COMET',
     weight: 6,
-    stats: { homing: 0.2, shotSpeed: 0.8 }
+    stats: { homing: 0.2, shotSpeed: 0.8 },
+    tags: ['homing']
   },
   {
     id: 'shock_node',
@@ -543,7 +557,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#a78bfa',
     sprite: 'ITEM_SIGIL_SHOCK',
     weight: 6,
-    stats: { chain: 1, impactDamage: 1 }
+    stats: { chain: 1, impactDamage: 1 },
+    tags: ['chain']
   },
   {
     id: 'plasma_ring',
@@ -554,7 +569,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_PLASMA',
     weight: 4,
     stats: { bulletShape: 'ring', explosive: 36 },
-    glow: '#22d3ee'
+    glow: '#22d3ee',
+    tags: ['explosive']
   },
   {
     id: 'meteor_core',
@@ -564,7 +580,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#f97316',
     sprite: 'ITEM_SIGIL_METEOR',
     weight: 5,
-    stats: { explosive: 48, gravityScale: 0.2 }
+    stats: { explosive: 48, gravityScale: 0.2 },
+    tags: ['explosive']
   },
   {
     id: 'starforge',
@@ -626,7 +643,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_THUNDER',
     weight: 5,
     stats: { chain: 2, shotSpeed: 0.4 },
-    glow: '#a78bfa'
+    glow: '#a78bfa',
+    tags: ['chain']
   },
   {
     id: 'phase_lens',
@@ -636,7 +654,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#f9a8d4',
     sprite: 'ITEM_SIGIL_PHASE',
     weight: 5,
-    stats: { pierce: 1, shotSpeed: 0.5 }
+    stats: { pierce: 1, shotSpeed: 0.5 },
+    tags: ['pierce']
   },
   {
     id: 'splitter_matrix',
@@ -656,7 +675,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#34d399',
     sprite: 'ITEM_SIGIL_SERPENT',
     weight: 5,
-    stats: { homing: 0.4, bounce: 1 }
+    stats: { homing: 0.4, bounce: 1 },
+    tags: ['homing', 'bounce']
   },
   {
     id: 'aurora_core',
@@ -697,7 +717,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#c084fc',
     sprite: 'ITEM_SIGIL_ECHO',
     weight: 5,
-    stats: { chain: 1, bounce: 1, shotSpeed: 0.2 }
+    stats: { chain: 1, bounce: 1, shotSpeed: 0.2 },
+    tags: ['chain', 'bounce']
   },
   {
     id: 'shatter_heart',
@@ -718,7 +739,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_EMBER',
     weight: 5,
     stats: { explosive: 0.35, damage: 1.1 },
-    glow: '#fb7185'
+    glow: '#fb7185',
+    tags: ['explosive']
   },
   {
     id: 'mist_cloak',
@@ -738,7 +760,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#9ca3af',
     sprite: 'ITEM_SIGIL_IRONFANG',
     weight: 5,
-    stats: { pierce: 2, knockback: 1.1, damage: 1.1 }
+    stats: { pierce: 2, knockback: 1.1, damage: 1.1 },
+    tags: ['pierce']
   },
   {
     id: 'radiant_halo',
@@ -779,7 +802,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#f472b6',
     sprite: 'ITEM_SIGIL_MIRAGE',
     weight: 6,
-    stats: { homing: 0.5, shotSpeed: 0.3 }
+    stats: { homing: 0.5, shotSpeed: 0.3 },
+    tags: ['homing']
   },
   {
     id: 'thorn_crown',
@@ -820,7 +844,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#a855f7',
     sprite: 'ITEM_SIGIL_RIFT',
     weight: 5,
-    stats: { bounce: 2, gravityScale: 0.2 }
+    stats: { bounce: 2, gravityScale: 0.2 },
+    tags: ['bounce']
   },
   {
     id: 'celestial_string',
@@ -881,7 +906,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#fca5a5',
     sprite: 'ITEM_SIGIL_QUAKE',
     weight: 5,
-    stats: { impactDamage: 0.8, explosive: 0.25 }
+    stats: { impactDamage: 0.8, explosive: 0.25 },
+    tags: ['explosive']
   },
   {
     id: 'shadow_coil',
@@ -902,7 +928,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_SUNLIT',
     weight: 4,
     stats: { shotMode: 'laser', fireRate: 0.9 },
-    glow: '#fde047'
+    glow: '#fde047',
+    tags: ['laser']
   },
   {
     id: 'moonlit_sigil',
@@ -912,7 +939,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#a5b4fc',
     sprite: 'ITEM_SIGIL_MOONLIT',
     weight: 4,
-    stats: { shotMode: 'charge', chargeRate: 0.4, damage: 1.1 }
+    stats: { shotMode: 'charge', chargeRate: 0.4, damage: 1.1 },
+    tags: ['charge']
   },
   {
     id: 'star_pendulum',
@@ -922,7 +950,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#fcd34d',
     sprite: 'ITEM_SIGIL_PENDULUM',
     weight: 5,
-    stats: { bounce: 1, chain: 1, shotSpeed: 0.2 }
+    stats: { bounce: 1, chain: 1, shotSpeed: 0.2 },
+    tags: ['bounce', 'chain']
   },
   {
     id: 'storm_cape',
@@ -932,7 +961,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#38bdf8',
     sprite: 'ITEM_SIGIL_STORMCAPE',
     weight: 5,
-    stats: { homing: 0.3, chain: 2, shotSpeed: 0.2 }
+    stats: { homing: 0.3, chain: 2, shotSpeed: 0.2 },
+    tags: ['homing', 'chain']
   },
   {
     id: 'ghost_mirror',
@@ -942,7 +972,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#e5e7eb',
     sprite: 'ITEM_SIGIL_GHOST',
     weight: 6,
-    stats: { pierce: 1, shotSpeed: 0.3, range: 1.1 }
+    stats: { pierce: 1, shotSpeed: 0.3, range: 1.1 },
+    tags: ['pierce']
   },
   {
     id: 'crimson_gauge',
@@ -1013,7 +1044,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#fb7185',
     sprite: 'ITEM_SIGIL_RAZE',
     weight: 5,
-    stats: { explosive: 0.5, damage: 1.2 }
+    stats: { explosive: 0.5, damage: 1.2 },
+    tags: ['explosive']
   },
   {
     id: 'spike_matrix',
@@ -1044,7 +1076,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_THUNDERGRID',
     weight: 5,
     stats: { chain: 4, shotSpeed: 0.3 },
-    glow: '#a78bfa'
+    glow: '#a78bfa',
+    tags: ['chain']
   },
   {
     id: 'tidal_core',
@@ -1064,7 +1097,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#38bdf8',
     sprite: 'ITEM_SIGIL_ARC',
     weight: 6,
-    stats: { homing: 0.4, chain: 1 }
+    stats: { homing: 0.4, chain: 1 },
+    tags: ['homing', 'chain']
   },
   {
     id: 'glimmer_feather',
@@ -1085,7 +1119,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#f97316',
     sprite: 'ITEM_SIGIL_FISSION',
     weight: 5,
-    stats: { shotSpread: 5, explosive: 0.2 }
+    stats: { shotSpread: 5, explosive: 0.2 },
+    tags: ['explosive', 'spread']
   },
   {
     id: 'flare_torch',
@@ -1116,7 +1151,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#a3a3a3',
     sprite: 'ITEM_SIGIL_RUNEGEAR',
     weight: 6,
-    stats: { bounce: 2, shotSpeed: 0.1 }
+    stats: { bounce: 2, shotSpeed: 0.1 },
+    tags: ['bounce']
   },
   {
     id: 'plasma_pearl',
@@ -1127,7 +1163,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_PLASMAPEARL',
     weight: 5,
     stats: { bulletShape: 'bolt', shotSpeed: 0.4, chain: 1 },
-    glow: '#a855f7'
+    glow: '#a855f7',
+    tags: ['chain']
   },
   {
     id: 'shock_lens',
@@ -1147,7 +1184,8 @@ export const ITEMS: ItemConfig[] = [
     color: '#5eead4',
     sprite: 'ITEM_SIGIL_AETHER',
     weight: 6,
-    stats: { pierce: 1, homing: 0.2, range: 1.1 }
+    stats: { pierce: 1, homing: 0.2, range: 1.1 },
+    tags: ['pierce', 'homing']
   },
   {
     id: 'dragon_scale',
@@ -1168,7 +1206,8 @@ export const ITEMS: ItemConfig[] = [
     sprite: 'ITEM_SIGIL_PHOENIX',
     weight: 4,
     stats: { shotMode: 'charge', chargeRate: 0.6, damage: 1.2 },
-    glow: '#fb7185'
+    glow: '#fb7185',
+    tags: ['charge']
   }
 ];
 
@@ -1201,6 +1240,17 @@ export const DROPS: ItemConfig[] = [
     nameKey: 'PICKUP_BOMB_NAME',
     descKey: 'PICKUP_BOMB_DESC',
     color: '#6b7280',
+    sprite: 'ITEM', // Placeholder sprite
+    weight: 0,
+    stats: {},
+    isPickup: true
+  },
+  {
+    id: 'coin_pickup',
+    type: ItemType.COIN,
+    nameKey: 'PICKUP_COIN_NAME',
+    descKey: 'PICKUP_COIN_DESC',
+    color: '#fbbf24',
     sprite: 'ITEM', // Placeholder sprite
     weight: 0,
     stats: {},

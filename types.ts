@@ -62,6 +62,7 @@ export enum ItemType {
   HEART_PICKUP = 'HEART_PICKUP',
   KEY = 'KEY',
   BOMB = 'BOMB',
+  COIN = 'COIN',
   PENTA_SHOT = 'PENTA_SHOT',
   HEPTA_SHOT = 'HEPTA_SHOT',
   OCTO_SHOT = 'OCTO_SHOT',
@@ -248,6 +249,7 @@ export interface PlayerEntity extends Entity {
   inventory: ItemType[];
   keys: number;
   bombs: number;
+  coins: number;
 }
 
 export interface EnemyEntity extends Entity {
@@ -263,6 +265,7 @@ export interface EnemyEntity extends Entity {
   bossPhase?: number; // Variant-specific phase/state
   bossSpin?: number; // Variant-specific angle accumulator
   spawnSeed?: number;
+  elite?: boolean;
   // Unified stats for enemies (Speed, Damage, etc.)
   stats: {
       speed: number;
@@ -299,6 +302,7 @@ export interface ItemEntity extends Entity {
   description: string; // Now stores Translation Key
   choiceGroupId?: string; // If set, picking this item removes others with same ID
   costHearts?: number;
+  costCoins?: number;
 }
 
 export interface BombEntity extends Entity {
@@ -319,7 +323,7 @@ export interface SkullEntity extends Entity {
 export interface Room {
   x: number; // Grid X
   y: number; // Grid Y
-  type: 'START' | 'NORMAL' | 'ITEM' | 'BOSS' | 'CHEST' | 'DEVIL' | 'HIDDEN';
+  type: 'START' | 'NORMAL' | 'ITEM' | 'BOSS' | 'CHEST' | 'DEVIL' | 'HIDDEN' | 'ELITE' | 'EVENT' | 'SHOP';
   doors: { [key in Direction]?: boolean };
   cleared: boolean;
   itemCollected?: boolean; // New flag for persistence

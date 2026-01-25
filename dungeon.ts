@@ -201,6 +201,27 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
     }
   }
 
+  // Elite Room (50% chance)
+  const eliteCandidates = createdRooms.filter(r => r.type === 'NORMAL');
+  if (eliteCandidates.length > 0 && rng.next() < 0.5) {
+    const eliteRoom = eliteCandidates[Math.floor(rng.next() * eliteCandidates.length)];
+    eliteRoom.type = 'ELITE';
+  }
+
+  // Event Room (60% chance)
+  const eventCandidates = createdRooms.filter(r => r.type === 'NORMAL');
+  if (eventCandidates.length > 0 && rng.next() < 0.6) {
+    const eventRoom = eventCandidates[Math.floor(rng.next() * eventCandidates.length)];
+    eventRoom.type = 'EVENT';
+  }
+
+  // Shop Room (60% chance)
+  const shopCandidates = createdRooms.filter(r => r.type === 'NORMAL');
+  if (shopCandidates.length > 0 && rng.next() < 0.6) {
+    const shopRoom = shopCandidates[Math.floor(rng.next() * shopCandidates.length)];
+    shopRoom.type = 'SHOP';
+  }
+
   // Hidden Room (L-corner placement)
   const roomCoordSet = new Set(createdRooms.map(r => `${r.x},${r.y}`));
   const hiddenCandidates = new Set<string>();
@@ -252,7 +273,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
 
     // Generate Layout
     let layout: number[][];
-    if (cr.type === 'START' || cr.type === 'BOSS' || cr.type === 'ITEM' || cr.type === 'HIDDEN') {
+    if (cr.type === 'START' || cr.type === 'BOSS' || cr.type === 'ITEM' || cr.type === 'HIDDEN' || cr.type === 'EVENT' || cr.type === 'SHOP') {
         layout = createEmptyTemplate(); // Start/Boss/Item usually clear
     } else {
         // Procedural Topology for Normal Rooms
@@ -265,7 +286,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
       y: cr.y,
       type: cr.type,
       doors: cr.type === 'HIDDEN' ? {} : doors,
-      cleared: cr.type === 'START' || cr.type === 'CHEST' || cr.type === 'DEVIL' || cr.type === 'HIDDEN', // Safe rooms
+      cleared: cr.type === 'START' || cr.type === 'CHEST' || cr.type === 'DEVIL' || cr.type === 'HIDDEN' || cr.type === 'EVENT' || cr.type === 'SHOP', // Safe rooms
       itemCollected: false,
       layout,
       visited: false,

@@ -132,6 +132,7 @@ export class GameEngine {
   chargeTimer: number = 0;
   chargeDir: Vector2 | null = null;
   chargeActive: boolean = false;
+  synergyApplied: Set<string> = new Set();
 
   // Callback to sync React UI
   onUiUpdate: (stats: any) => void;
@@ -162,6 +163,7 @@ export class GameEngine {
     this.chargeTimer = 0;
     this.chargeActive = false;
     this.chargeDir = null;
+    this.synergyApplied = new Set();
     this.loadFloor(1);
     this.status = GameStatus.PLAYING;
     this.restartTimer = 0;
@@ -180,6 +182,7 @@ export class GameEngine {
     this.chargeTimer = 0;
     this.chargeActive = false;
     this.chargeDir = null;
+    this.synergyApplied = new Set();
     this.loadFloor(1);
     this.status = GameStatus.PLAYING;
     this.restartTimer = 0;
@@ -217,6 +220,7 @@ export class GameEngine {
       inventory: [],
       keys: 1,
       bombs: 1,
+      coins: 0,
       visualZ: 0
     };
   }
@@ -301,7 +305,7 @@ export class GameEngine {
     if (room.type === 'ITEM' && room.itemCollected) {
         room.cleared = true;
     }
-    if (room.type === 'CHEST' || room.type === 'DEVIL' || room.type === 'HIDDEN') {
+    if (room.type === 'CHEST' || room.type === 'DEVIL' || room.type === 'HIDDEN' || room.type === 'EVENT' || room.type === 'SHOP') {
         room.cleared = true;
     }
 
@@ -316,6 +320,19 @@ export class GameEngine {
         room.doorAnim = { state: 'open', t: 1 };
     } else {
         room.doorAnim = { state: 'closing', t: 1 };
+    }
+
+    if (!room.visited) {
+        if (room.type === 'ELITE') {
+            this.notification = 'NOTIF_ELITE_ROOM';
+            this.notificationTimer = 90;
+        } else if (room.type === 'EVENT') {
+            this.notification = 'NOTIF_EVENT_ROOM';
+            this.notificationTimer = 90;
+        } else if (room.type === 'SHOP') {
+            this.notification = 'NOTIF_SHOP_ROOM';
+            this.notificationTimer = 90;
+        }
     }
 
     // Clear dynamic entities
@@ -379,6 +396,12 @@ export class GameEngine {
         if (room.type === 'DEVIL') {
             this.spawnDevilItems(cx, cy, room.seed);
         }
+        if (room.type === 'EVENT') {
+            this.spawnEventReward(cx, cy, room.seed);
+        }
+        if (room.type === 'SHOP') {
+            this.spawnShopItems(cx, cy, room.seed);
+        }
         if (room.type === 'HIDDEN') {
             // Hidden room items are pre-generated on map init.
         }
@@ -391,7 +414,7 @@ export class GameEngine {
 
     // 4. Enemy Spawning (Living things)
     // Note: Bosses spawned above are for initial fight. If returning to uncleared boss room, handle here.
-    if (!room.cleared && room.type !== 'START' && room.type !== 'CHEST' && room.type !== 'DEVIL') {
+    if (!room.cleared && room.type !== 'START' && room.type !== 'CHEST' && room.type !== 'DEVIL' && room.type !== 'EVENT' && room.type !== 'SHOP') {
         // If it's a Boss room and we are revisiting (fled?), respawn Boss
         if (room.type === 'BOSS' && room.visited) {
              this.spawnBoss(cx, cy);
@@ -399,6 +422,8 @@ export class GameEngine {
         // Spawn normal enemies
         else if (room.type === 'NORMAL') {
              this.spawnEnemiesForRoom(room);
+        } else if (room.type === 'ELITE') {
+             this.spawnEnemiesForRoom(room, { countBonus: 2, statMultiplier: 1.2 });
         }
     }
 
@@ -478,9 +503,10 @@ export class GameEngine {
     });
   }
 
-  spawnEnemiesForRoom(room: Room) {
+  spawnEnemiesForRoom(room: Room, options?: { countBonus?: number; statMultiplier?: number }) {
     const rng = new SeededRNG(room.seed + 100);
-    const count = 2 + rng.rangeInt(0, 2) + this.floorLevel;
+    const baseCount = 2 + rng.rangeInt(0, 2) + this.floorLevel;
+    const count = baseCount + (options?.countBonus ?? 0);
     if (room.type === 'ITEM') return;
 
     const validEnemies = ENEMIES.filter(e => e.minFloor <= this.floorLevel);
@@ -531,7 +557,9 @@ export class GameEngine {
 
         if (!valid) continue;
 
-        const diffMult = this.getEnemyDifficultyMultiplier();
+        const statMultiplier = options?.statMultiplier ?? 1;
+        const diffMult = this.getEnemyDifficultyMultiplier() * statMultiplier;
+        const isElite = statMultiplier > 1;
         const hp = (config.hpBase * diffMult) + (this.floorLevel * config.hpPerLevel * diffMult);
 
         const canShoot = config.shotSpeed > 0 || config.range > 0;
@@ -557,6 +585,7 @@ export class GameEngine {
             orbitAngle: rng.next() * Math.PI * 2,
             flying: config.flying,
             spawnSeed,
+            elite: isElite,
             stats: {
                 speed: config.speed * diffMult,
                 damage: config.damage * diffMult,
@@ -780,7 +809,63 @@ export class GameEngine {
       }
       room.preSpawnEntities = entities;
   }
-  
+
+  spawnEventReward(x: number, y: number, seed?: number) {
+      const baseSeed = this.currentRoom ? this.currentRoom.seed : this.baseSeed;
+      const fallbackSeed = baseSeed + Math.floor(x) * 13 + Math.floor(y) * 7;
+      const rng = seed !== undefined
+          ? new SeededRNG(seed + 707)
+          : new SeededRNG(fallbackSeed + 707);
+      const roll = rng.next();
+      if (roll < 0.4) {
+          this.spawnPickup(x, y);
+      } else if (roll < 0.7) {
+          this.spawnKey(x, y);
+      } else {
+          this.spawnBombPickup(x, y);
+      }
+      if (rng.next() < 0.25) {
+          this.spawnPickup(x + 26, y + 8);
+      }
+  }
+
+  spawnShopItems(x: number, y: number, seed?: number) {
+      const baseSeed = this.currentRoom ? this.currentRoom.seed : this.baseSeed;
+      const fallbackSeed = baseSeed + Math.floor(x) * 19 + Math.floor(y) * 11;
+      const rng = seed !== undefined
+          ? new SeededRNG(seed + 909)
+          : new SeededRNG(fallbackSeed + 909);
+      const spacing = 70;
+      const startX = x - spacing;
+      for (let i = 0; i < 3; i++) {
+          this.spawnPedestal(startX + i * spacing, y);
+          const config = rng.weightedChoice(ITEMS);
+          if (!config) continue;
+          const rarity = Math.max(0, 8 - Math.round(config.weight));
+          const costCoins = 5 + rarity + rng.rangeInt(0, 4);
+          const itemSeed = seed !== undefined ? seed + i * 31 : fallbackSeed + i * 31;
+          const id = this.onlineMode ? this.makeItemId('shop', itemSeed, startX + i * spacing, y, config.type) : uuid();
+          const item: ItemEntity = {
+              id,
+              type: EntityType.ITEM,
+              x: startX + i * spacing - CONSTANTS.ITEM_SIZE/2,
+              y: y - CONSTANTS.ITEM_SIZE/2,
+              w: CONSTANTS.ITEM_SIZE,
+              h: CONSTANTS.ITEM_SIZE,
+              velocity: {x:0, y:0},
+              knockbackVelocity: { x: 0, y: 0 },
+              color: config.color,
+              markedForDeletion: false,
+              itemType: config.type,
+              name: config.nameKey,
+              description: config.descKey,
+              costCoins,
+              visualZ: 10
+          };
+          this.entities.push(item);
+      }
+  }
+
   spawnPickup(x: number, y: number) {
       const config = DROPS[0]; 
       const id = this.onlineMode ? this.makeItemId('pickup', this.currentRoom?.seed ?? this.baseSeed, x, y, config.type) : uuid();
@@ -842,6 +927,101 @@ export class GameEngine {
           description: config ? config.descKey : 'PICKUP_BOMB_DESC'
       };
       this.entities.push(pickup);
+  }
+
+  spawnCoin(x: number, y: number) {
+      const config = DROPS.find(d => d.type === ItemType.COIN);
+      const id = this.onlineMode ? this.makeItemId('drop', this.currentRoom?.seed ?? this.baseSeed, x, y, 'COIN') : uuid();
+      const pickup: ItemEntity = {
+          id,
+          type: EntityType.ITEM,
+          x: x - 8,
+          y: y - 8,
+          w: 16,
+          h: 16,
+          velocity: {x:0, y:0},
+          knockbackVelocity: { x: 0, y: 0 },
+          color: config ? config.color : '#fbbf24',
+          markedForDeletion: false,
+          itemType: ItemType.COIN,
+          name: config ? config.nameKey : 'PICKUP_COIN_NAME',
+          description: config ? config.descKey : 'PICKUP_COIN_DESC'
+      };
+      this.entities.push(pickup);
+  }
+
+  applySynergyBonuses() {
+      const tagCounts: Record<string, number> = {};
+      for (const itemType of this.player.inventory) {
+          const config = ITEMS.find(i => i.type === itemType);
+          if (!config || !config.tags) continue;
+          for (const tag of config.tags) {
+              tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+          }
+      }
+
+      const pStats = this.player.stats;
+      const applyOnce = (tag: string, required: number, apply: () => void) => {
+          if ((tagCounts[tag] || 0) < required) return;
+          if (this.synergyApplied.has(tag)) return;
+          apply();
+          this.synergyApplied.add(tag);
+          this.notification = 'NOTIF_SYNERGY';
+          this.notificationTimer = 90;
+      };
+
+      applyOnce('laser', 2, () => {
+          pStats.range *= 1.08;
+          pStats.shotSpeed += 0.2;
+      });
+      applyOnce('charge', 2, () => {
+          pStats.chargeRate = Math.max(0.2, pStats.chargeRate + 0.3);
+          pStats.damage *= 1.05;
+      });
+      applyOnce('explosive', 2, () => {
+          pStats.impactDamage += 0.5;
+          pStats.damage *= 1.05;
+      });
+      applyOnce('chain', 2, () => {
+          pStats.chain += 1;
+      });
+      applyOnce('homing', 2, () => {
+          pStats.homing += 0.2;
+      });
+      applyOnce('pierce', 2, () => {
+          pStats.pierce += 1;
+      });
+      applyOnce('bounce', 2, () => {
+          pStats.bounce += 1;
+      });
+
+      if (pStats.chargeRate < 0.2) pStats.chargeRate = 0.2;
+      if (pStats.fireRate < 5) pStats.fireRate = 5;
+  }
+
+  recordBossClear() {
+      if (typeof localStorage === 'undefined') return;
+      const key = 'birth-progress';
+      let progress = { bossClears: 0 };
+      try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object') {
+                  progress = { bossClears: Number(parsed.bossClears) || 0 };
+              }
+          }
+      } catch {
+          progress = { bossClears: 0 };
+      }
+      progress.bossClears += 1;
+      try {
+          localStorage.setItem(key, JSON.stringify(progress));
+      } catch {
+          return;
+      }
+      this.notification = 'NOTIF_UNLOCK_PROGRESS';
+      this.notificationTimer = 120;
   }
 
   spawnBomb(x: number, y: number) {
@@ -1070,7 +1250,8 @@ export class GameEngine {
                      nearbyItem = {
                          name: (e as ItemEntity).name,
                          desc: (e as ItemEntity).description,
-                         x: e.x, y: e.y, w: e.w, h: e.h
+                         x: e.x, y: e.y, w: e.w, h: e.h,
+                         costCoins: (e as ItemEntity).costCoins
                      };
                  }
              }
@@ -1097,6 +1278,7 @@ export class GameEngine {
           items: this.player.inventory.length,
           keys: this.player.keys,
           bombs: this.player.bombs,
+          coins: this.player.coins,
           notification: this.notification,
           screenFlashTimer: this.screenFlashTimer,
           cameraShakeTimer: this.cameraShakeTimer,
@@ -1182,7 +1364,7 @@ export class GameEngine {
 
     if (this.currentRoom?.doorAnim) {
         const doorAnim = this.currentRoom.doorAnim;
-        const doorSpeed = 0.04;
+        const doorSpeed = 0.08;
         if (doorAnim.state === 'closing') {
             doorAnim.t = Math.max(0, doorAnim.t - doorSpeed);
             if (doorAnim.t <= 0) doorAnim.state = 'closed';
@@ -1270,16 +1452,44 @@ export class GameEngine {
             this.currentRoom.doorAnim.state = 'opening';
             this.currentRoom.doorAnim.t = Math.max(0, this.currentRoom.doorAnim.t);
         }
+        if (!this.notification) {
+            this.notification = 'NOTIF_ROOM_CLEAR';
+            this.notificationTimer = 70;
+        }
         
         // Spawn rewards
         const shouldSpawnReward = !this.onlineMode || this.onlineIsHost;
-        const clearRoll = shouldSpawnReward
-            ? new SeededRNG(this.currentRoom.seed + 5051).next()
-            : 1;
-        if (clearRoll < 0.20) {
-             const cx = CONSTANTS.CANVAS_WIDTH / 2;
-             const cy = CONSTANTS.CANVAS_HEIGHT / 2;
-             this.spawnBombPickup(cx, cy);
+        const rewardEligible = this.currentRoom.type === 'NORMAL' || this.currentRoom.type === 'ELITE';
+        if (shouldSpawnReward && rewardEligible) {
+            const rng = new SeededRNG(this.currentRoom.seed + 5051);
+            const clearChance = this.currentRoom.type === 'ELITE' ? 0.55 : 0.35;
+            if (rng.next() < clearChance) {
+                const cx = CONSTANTS.CANVAS_WIDTH / 2;
+                const cy = CONSTANTS.CANVAS_HEIGHT / 2;
+                const hpRatio = Math.max(0, Math.min(1, this.player.stats.hp / Math.max(1, this.player.stats.maxHp)));
+                const heartWeight = hpRatio <= 0.35 ? 45 : hpRatio <= 0.7 ? 30 : 15;
+                const coinWeight = hpRatio >= 0.8 ? 45 : 35;
+                const rewardPick = rng.weightedChoice([
+                    { id: 'HEART', weight: heartWeight },
+                    { id: 'COIN', weight: coinWeight },
+                    { id: 'KEY', weight: 15 },
+                    { id: 'BOMB', weight: 15 }
+                ]);
+                switch (rewardPick?.id) {
+                    case 'HEART':
+                        this.spawnPickup(cx, cy);
+                        break;
+                    case 'KEY':
+                        this.spawnKey(cx, cy);
+                        break;
+                    case 'BOMB':
+                        this.spawnBombPickup(cx, cy);
+                        break;
+                    default:
+                        this.spawnCoin(cx, cy);
+                        break;
+                }
+            }
         }
         
         if (this.currentRoom.type === 'BOSS') {
@@ -1291,6 +1501,7 @@ export class GameEngine {
             const rng = new SeededRNG(this.currentRoom.seed + 999);
             this.spawnItem(cx - off, cy, rng.next() * 10000, choiceId);
             this.spawnItem(cx + off, cy, rng.next() * 10000, choiceId);
+            this.recordBossClear();
         }
     }
 
@@ -1455,6 +1666,7 @@ export class GameEngine {
 
       const pushProj = (vx: number, vy: number) => {
           const lifeTime = range;
+          const defaultGlow = !isPlayer ? '#f97316' : undefined;
           const projectile: ProjectileEntity = {
               id: uuid(),
               type: EntityType.PROJECTILE,
@@ -1482,7 +1694,7 @@ export class GameEngine {
               impactDamage,
               laserLength: shape === 'laser' ? Math.max(1.1, range / 220) : undefined,
               chargeLevel,
-              glow: overrides?.glow
+              glow: overrides?.glow || defaultGlow
           };
           this.entities.push(projectile);
       };
@@ -2012,6 +2224,17 @@ export class GameEngine {
   updateBoss(e: EnemyEntity, distToPlayer: number, target: { x: number; y: number; w: number; h: number }) {
       const bossId = e.bossId || 'boss_skull';
       const toPlayer = normalizeVector({ x: target.x - e.x, y: target.y - e.y });
+      if (e.bossPhase === undefined) {
+          e.bossPhase = 0;
+      }
+      if (e.bossPhase < 1 && e.hp <= e.maxHp * 0.5) {
+          e.bossPhase = 1;
+          e.stats.fireRate = Math.max(5, Math.round(e.stats.fireRate * 0.85));
+          e.stats.speed *= 1.15;
+          e.stats.shotSpeed *= 1.1;
+          this.notification = 'NOTIF_BOSS_PHASE';
+          this.notificationTimer = 90;
+      }
       const speed = e.stats.speed;
       const fireBossShot = (dir: Vector2, overrides: { shape?: BulletShape; shotMode?: ShotMode; glow?: string; color?: string } = {}, statsOverride?: Partial<Stats>) => {
           const stats = statsOverride ? { ...e.stats, ...statsOverride } : e.stats;
@@ -2321,6 +2544,15 @@ export class GameEngine {
       const config = ITEMS.find(i => i.type === item.itemType) || DROPS.find(d => d.type === item.itemType);
       if (!config) return;
 
+      if (item.costCoins && item.costCoins > 0) {
+          if (this.player.coins < item.costCoins) {
+              this.notification = 'NOTIF_NO_COINS';
+              this.notificationTimer = 60;
+              return;
+          }
+          this.player.coins = Math.max(0, this.player.coins - item.costCoins);
+      }
+
       item.markedForDeletion = true;
       if (item.choiceGroupId) {
            this.entities.forEach(e => {
@@ -2347,6 +2579,13 @@ export class GameEngine {
           this.player.bombs = Math.min(99, this.player.bombs + 1);
           this.notification = item.name;
           this.notificationTimer = 120;
+          return;
+      }
+
+      if (item.itemType === ItemType.COIN) {
+          this.player.coins = Math.min(999, this.player.coins + 1);
+          this.notification = item.name;
+          this.notificationTimer = 90;
           return;
       }
 
@@ -2393,6 +2632,10 @@ export class GameEngine {
           pStats.hp = Math.min(pStats.hp, pStats.maxHp);
       }
 
+      if (!config.isPickup) {
+          this.applySynergyBonuses();
+      }
+
       // Safe guards
       if (pStats.maxHp < 1) pStats.maxHp = 1;
       if (pStats.hp > pStats.maxHp) pStats.hp = pStats.maxHp;
@@ -2415,18 +2658,25 @@ export class GameEngine {
           if (shouldDrop) {
               const baseSeed = (enemy.spawnSeed !== undefined ? enemy.spawnSeed : (this.currentRoom?.seed ?? this.baseSeed)) + Math.floor(enemy.x) * 37 + Math.floor(enemy.y) * 13;
               const dropRng = new SeededRNG(baseSeed);
+              const isElite = !!enemy.elite;
               const pickupRoll = dropRng.next();
-              if (pickupRoll < 0.05) {
+              if (pickupRoll < (isElite ? 0.12 : 0.05)) {
                   this.spawnPickup(enemy.x + enemy.w/2, enemy.y + enemy.h/2);
               }
 
-              const keyDropChance = enemy.enemyType === EnemyType.BOSS ? 0.2 : 0.1;
+              const coinDropChance = isElite ? 0.6 : 0.35;
+              const coinRoll = dropRng.next();
+              if (coinRoll < coinDropChance) {
+                  this.spawnCoin(enemy.x + enemy.w/2, enemy.y + enemy.h/2);
+              }
+
+              const keyDropChance = enemy.enemyType === EnemyType.BOSS ? 0.2 : (isElite ? 0.18 : 0.1);
               const keyRoll = dropRng.next();
               if (keyRoll < keyDropChance) {
                   this.spawnKey(enemy.x + enemy.w/2, enemy.y + enemy.h/2);
               }
 
-          const bombDropChance = 0.2;
+              const bombDropChance = isElite ? 0.3 : 0.2;
               const bombRoll = dropRng.next();
               if (bombRoll < bombDropChance) {
                   this.spawnBombPickup(enemy.x + enemy.w/2, enemy.y + enemy.h/2);
@@ -2440,6 +2690,8 @@ export class GameEngine {
       this.player.stats.hp -= damage;
       this.player.invincibleTimer = 60;
       this.player.flashTimer = 10;
+      this.screenFlashTimer = Math.max(this.screenFlashTimer, 6);
+      this.cameraShakeTimer = Math.max(this.cameraShakeTimer, 6);
 
       if (!this.onlineMode) {
           this.player.knockbackVelocity.x += hitDir.x * knockback * 0.8;
