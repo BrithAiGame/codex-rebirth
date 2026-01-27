@@ -936,7 +936,7 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
             floorMeshes.push(
                 <mesh key={`f-${key}`} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
                     <planeGeometry args={[1, 1]} />
-                    <meshStandardMaterial map={floorTex} color={tile === 3 ? theme.wall.shadow : "#ffffff"} />
+                    <meshStandardMaterial color="#ffffff" />
                 </mesh>
             );
 
@@ -944,14 +944,14 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
                 wallMeshes.push(
                     <mesh key={`w-${key}`} position={[x, 0.5, z]} castShadow receiveShadow>
                         <boxGeometry args={[1, 1, 1]} />
-                        <meshStandardMaterial map={wallTex || undefined} color="white" />
+                        <meshStandardMaterial color="#ffffff" />
                     </mesh>
                 );
             } else if (tile === 2) { // Rock
                 wallMeshes.push(
                     <mesh key={`r-${key}`} position={[x, 0.5, z]} castShadow receiveShadow>
                         <boxGeometry args={[1, 1, 1]} />
-                        <meshStandardMaterial map={rockTex || undefined} color={theme.obstacle.main} />
+                        <meshStandardMaterial color="#ffffff" />
                     </mesh>
                 );
             }
@@ -978,7 +978,7 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
             wallMeshes.push(
                 <mesh key={key} position={[x, 0.5, z]} castShadow receiveShadow>
                     <boxGeometry args={[1, 1, 1]} />
-                    <meshStandardMaterial map={wallTex || undefined} color="white" />
+                    <meshStandardMaterial color="#ffffff" />
                 </mesh>
             );
         }
@@ -1115,11 +1115,7 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
             {wallMeshes}
             <mesh position={[0, -0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <planeGeometry args={[30, 20]} />
-                {bgTex ? (
-                    <meshBasicMaterial map={bgTex} color={theme.bg} />
-                ) : (
-                    <meshBasicMaterial color={theme.bg} />
-                )}
+                <meshBasicMaterial color="#ffffff" />
             </mesh>
         </group>
     );
