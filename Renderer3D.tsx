@@ -912,8 +912,7 @@ const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }
 });
 
 // The Static Environment
-const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React.memo(({ engine, assets }) => {
-    const room = engine.currentRoom;
+const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, floorLevel: number, playerKeys: number }> = React.memo(({ room, engine, assets, floorLevel, playerKeys }) => {
     if (!room) return null;
 
     const theme = ROOM_THEMES[room.themeId ?? 0] || ROOM_THEMES[0];
@@ -925,6 +924,15 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
     // Floor Plane
     const floorMeshes: React.ReactNode[] = [];
     const wallMeshes: React.ReactNode[] = [];
+
+    // We don't need roomKey anymore since we render all rooms
+    // const roomKey = engine.currentRoom ? `${engine.currentRoom.x},${engine.currentRoom.y}-${engine.roomRevision}` : 'void';
+
+    // Ensure room layout is initialized
+    if (!room.layout || room.layout.length === 0) {
+        engine.ensureRoomLayout(room);
+        if (!room.layout || room.layout.length === 0) return null;
+    }
 
     room.layout.forEach((row, r) => {
         row.forEach((tile, c) => {
@@ -1031,8 +1039,8 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
         const openShift = (doorWidth / 2) + (panelWidth / 2) - 0.05;
         const closedShift = panelWidth / 2;
         const panelShift = closedShift + (openShift - closedShift) * doorOpenT;
-        const requiresKey = neighborType === 'CHEST' && room.type !== 'CHEST' && engine.floorLevel > 1;
-        const hasKey = (engine.player?.keys || 0) > 0;
+        const requiresKey = neighborType === 'CHEST' && room.type !== 'CHEST' && floorLevel > 1;
+        const hasKey = (playerKeys || 0) > 0;
         const keyLocked = requiresKey && !hasKey;
         const isLocked = (!room.cleared && room.type !== 'START' && room.type !== 'CHEST' && room.type !== 'DEVIL') || keyLocked;
         const canPass = !isLocked;
@@ -1389,8 +1397,12 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
 
             <pointLight position={[0, 8, 0]} intensity={0.5} distance={20} />
 
-            <group key={roomKey}>
-                <DungeonMesh engine={engine} assets={engine.assets} />
+            <group>
+                {engine.dungeon.map(room => (
+                    <group key={`${room.x}-${room.y}`} position={[room.x * 15, 0, room.y * 9]}>
+                        <RoomMesh room={room} engine={engine} assets={engine.assets} floorLevel={engine.floorLevel} playerKeys={engine.player.keys} />
+                    </group>
+                ))}
             </group>
 
             <ParticleField engine={engine} />

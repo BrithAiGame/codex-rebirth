@@ -261,6 +261,7 @@ export interface PlayerEntity extends Entity {
 }
 
 export interface EnemyEntity extends Entity {
+  voxelModelId?: string;
   enemyType: EnemyType;
   enemyId?: string; // Config id for variant-specific behavior
   hp: number;

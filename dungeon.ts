@@ -29,84 +29,84 @@ const createEmptyTemplate = () => {
 // Procedurally generate a layout that guarantees topological connectivity
 const generateProceduralLayout = (rng: SeededRNG, doors: Room['doors']): number[][] => {
   const maxAttempts = 5;
-  
+
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const layout = createEmptyTemplate();
-    
+
     // 1. Place Random Obstacles
     // Density: 10% to 20% coverage
-    const density = rng.range(0.1, 0.2); 
-    const obstaclesToPlace = Math.floor((RW-2) * (RH-2) * density);
-    
+    const density = rng.range(0.1, 0.2);
+    const obstaclesToPlace = Math.floor((RW - 2) * (RH - 2) * density);
+
     for (let i = 0; i < obstaclesToPlace; i++) {
-        const x = rng.rangeInt(1, RW - 2);
-        const y = rng.rangeInt(1, RH - 2);
-        layout[y][x] = 2; // Rock
+      const x = rng.rangeInt(1, RW - 2);
+      const y = rng.rangeInt(1, RH - 2);
+      layout[y][x] = 2; // Rock
     }
 
     // 2. Clear Critical Areas (Center + Doors)
     const clearRadius = (cx: number, cy: number, r: number) => {
-        for(let dy = -r; dy <= r; dy++) {
-            for(let dx = -r; dx <= r; dx++) {
-                const py = cy + dy;
-                const px = cx + dx;
-                if(py > 0 && py < RH-1 && px > 0 && px < RW-1) {
-                    layout[py][px] = 0;
-                }
-            }
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          const py = cy + dy;
+          const px = cx + dx;
+          if (py > 0 && py < RH - 1 && px > 0 && px < RW - 1) {
+            layout[py][px] = 0;
+          }
         }
+      }
     };
 
-    const cx = Math.floor(RW/2);
-    const cy = Math.floor(RH/2);
-    
+    const cx = Math.floor(RW / 2);
+    const cy = Math.floor(RH / 2);
+
     clearRadius(cx, cy, 1); // Clear center spawn
     if (doors.UP) clearRadius(cx, 1, 1);
-    if (doors.DOWN) clearRadius(cx, RH-2, 1);
+    if (doors.DOWN) clearRadius(cx, RH - 2, 1);
     if (doors.LEFT) clearRadius(1, cy, 1);
-    if (doors.RIGHT) clearRadius(RW-2, cy, 1);
+    if (doors.RIGHT) clearRadius(RW - 2, cy, 1);
 
     // 3. Flood Fill Validation
     // Can we reach all active doors from the center?
-    const q: {x:number, y:number}[] = [{x: cx, y: cy}];
+    const q: { x: number, y: number }[] = [{ x: cx, y: cy }];
     const visited = new Set<string>();
     visited.add(`${cx},${cy}`);
-    
+
     let reachableDoors = 0;
-    const requiredDoors = (doors.UP?1:0) + (doors.DOWN?1:0) + (doors.LEFT?1:0) + (doors.RIGHT?1:0);
+    const requiredDoors = (doors.UP ? 1 : 0) + (doors.DOWN ? 1 : 0) + (doors.LEFT ? 1 : 0) + (doors.RIGHT ? 1 : 0);
 
     const isDoorPos = (x: number, y: number) => {
-        if (doors.UP && x === cx && y === 1) return true;
-        if (doors.DOWN && x === cx && y === RH-2) return true;
-        if (doors.LEFT && x === 1 && y === cy) return true;
-        if (doors.RIGHT && x === RW-2 && y === cy) return true;
-        return false;
+      if (doors.UP && x === cx && y === 1) return true;
+      if (doors.DOWN && x === cx && y === RH - 2) return true;
+      if (doors.LEFT && x === 1 && y === cy) return true;
+      if (doors.RIGHT && x === RW - 2 && y === cy) return true;
+      return false;
     };
 
     while (q.length > 0) {
-        const curr = q.shift()!;
-        
-        if (isDoorPos(curr.x, curr.y)) {
-            reachableDoors++;
-        }
+      const curr = q.shift()!;
 
-        const dirs = [{x:0, y:1}, {x:0, y:-1}, {x:1, y:0}, {x:-1, y:0}];
-        for (const d of dirs) {
-            const nx = curr.x + d.x;
-            const ny = curr.y + d.y;
-            
-            // Bounds check (inside walls)
-            if (nx > 0 && nx < RW-1 && ny > 0 && ny < RH-1) {
-                if (layout[ny][nx] !== 2 && !visited.has(`${nx},${ny}`)) {
-                    visited.add(`${nx},${ny}`);
-                    q.push({x: nx, y: ny});
-                }
-            }
+      if (isDoorPos(curr.x, curr.y)) {
+        reachableDoors++;
+      }
+
+      const dirs = [{ x: 0, y: 1 }, { x: 0, y: -1 }, { x: 1, y: 0 }, { x: -1, y: 0 }];
+      for (const d of dirs) {
+        const nx = curr.x + d.x;
+        const ny = curr.y + d.y;
+
+        // Bounds check (inside walls)
+        if (nx > 0 && nx < RW - 1 && ny > 0 && ny < RH - 1) {
+          if (layout[ny][nx] !== 2 && !visited.has(`${nx},${ny}`)) {
+            visited.add(`${nx},${ny}`);
+            q.push({ x: nx, y: ny });
+          }
         }
+      }
     }
 
     if (reachableDoors === requiredDoors) {
-        return layout;
+      return layout;
     }
   }
 
@@ -117,21 +117,23 @@ const generateProceduralLayout = (rng: SeededRNG, doors: Room['doors']): number[
 export const generateDungeon = (floorLevel: number, seed: number, targetRoomCount: number, fixedThemeId?: number): Room[] => {
   const rng = new SeededRNG(seed);
   const rooms: Room[] = [];
-  
+
   // Start at center
   const startX = Math.floor(GRID_SIZE / 2);
   const startY = Math.floor(GRID_SIZE / 2);
-  
+
   const occupied = new Set<string>();
-  const queue: {x: number, y: number, dist: number}[] = [{x: startX, y: startY, dist: 0}];
+  const queue: { x: number, y: number, dist: number }[] = [{ x: startX, y: startY, dist: 0 }];
   occupied.add(`${startX},${startY}`);
 
-  const createdRooms: {x: number, y: number, type: Room['type'], dist: number}[] = [];
+  const createdRooms: { x: number, y: number, type: Room['type'], dist: number }[] = [
+    { x: startX, y: startY, dist: 0, type: 'NORMAL' }
+  ];
 
   // Simple BFS/Random Walk hybrid to generate layout
   while (createdRooms.length < targetRoomCount && queue.length > 0) {
     const current = queue.shift()!;
-    createdRooms.push({ ...current, type: 'NORMAL' });
+    // createdRooms.push({ ...current, type: 'NORMAL' }); // REMOVED to avoid duplicates
 
     // Try to expand in random directions
     const directions = [
@@ -140,7 +142,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
 
     for (const dir of directions) {
       if (createdRooms.length >= targetRoomCount) break;
-      
+
       const nx = current.x + dir.x;
       const ny = current.y + dir.y;
       const key = `${nx},${ny}`;
@@ -149,8 +151,10 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
         occupied.add(key);
         const nextRoom = { x: nx, y: ny, dist: current.dist + 1 };
         queue.push(nextRoom);
+        createdRooms.push({ ...nextRoom, type: 'NORMAL' }); // ADDED here
+
         // Sometimes re-add current to queue to create branching
-        if(rng.next() > 0.5) queue.push(current);
+        if (rng.next() > 0.5) queue.push(current);
       }
     }
   }
@@ -159,9 +163,9 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
   // Start Room
   createdRooms[0].type = 'START';
 
-  const countNeighbors = (room: {x:number, y:number}) => {
+  const countNeighbors = (room: { x: number, y: number }) => {
     const dirs = [
-      {x:0, y:-1}, {x:0, y:1}, {x:-1, y:0}, {x:1, y:0}
+      { x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }
     ];
     let count = 0;
     for (const d of dirs) {
@@ -169,7 +173,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
     }
     return count;
   };
-  
+
   // Boss Room (Furthest away, not adjacent to start)
   const bossCandidates = createdRooms.filter(r => r.type === 'NORMAL' && r.dist >= 2);
   const bossRoom = (bossCandidates.length > 0
@@ -247,7 +251,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
     }
   });
 
-  const hiddenRooms: {x: number, y: number, type: Room['type'], dist: number}[] = [];
+  const hiddenRooms: { x: number, y: number, type: Room['type'], dist: number }[] = [];
   if (hiddenCandidates.size > 0) {
     const candidates = Array.from(hiddenCandidates);
     const pick = candidates[Math.floor(rng.next() * candidates.length)];
@@ -263,7 +267,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
   allRooms.forEach(cr => {
     // Check neighbors using the VALID rooms list
     const doors: Room['doors'] = {};
-    const hasNeighbor = (dx: number, dy: number) => 
+    const hasNeighbor = (dx: number, dy: number) =>
       validRoomCoords.has(`${cr.x + dx},${cr.y + dy}`);
 
     if (hasNeighbor(0, -1)) doors[Direction.UP] = true;
@@ -274,10 +278,10 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
     // Generate Layout
     let layout: number[][];
     if (cr.type === 'START' || cr.type === 'BOSS' || cr.type === 'ITEM' || cr.type === 'HIDDEN' || cr.type === 'EVENT' || cr.type === 'SHOP') {
-        layout = createEmptyTemplate(); // Start/Boss/Item usually clear
+      layout = createEmptyTemplate(); // Start/Boss/Item usually clear
     } else {
-        // Procedural Topology for Normal Rooms
-        layout = generateProceduralLayout(rng, doors);
+      // Procedural Topology for Normal Rooms
+      layout = generateProceduralLayout(rng, doors);
     }
 
     const themeId = fixedThemeId !== undefined ? fixedThemeId : Math.floor(rng.next() * ROOM_THEMES.length);
@@ -307,11 +311,11 @@ export const carveDoors = (layout: number[][], doors: Room['doors']) => {
   const cy = Math.floor(h / 2);
 
   // Door format: set tile to 0 (floor) and maybe a special ID for physics
-  if (doors.UP) { layout[0][cx] = 3; layout[0][cx-1] = 3; layout[0][cx+1] = 3; }
-  if (doors.DOWN) { layout[h-1][cx] = 3; layout[h-1][cx-1] = 3; layout[h-1][cx+1] = 3; }
-  if (doors.LEFT) { layout[cy][0] = 3; layout[cy-1][0] = 3; layout[cy+1][0] = 3; }
-  if (doors.RIGHT) { layout[cy][w-1] = 3; layout[cy-1][w-1] = 3; layout[cy+1][w-1] = 3; }
-  
+  if (doors.UP) { layout[0][cx] = 3; layout[0][cx - 1] = 3; layout[0][cx + 1] = 3; }
+  if (doors.DOWN) { layout[h - 1][cx] = 3; layout[h - 1][cx - 1] = 3; layout[h - 1][cx + 1] = 3; }
+  if (doors.LEFT) { layout[cy][0] = 3; layout[cy - 1][0] = 3; layout[cy + 1][0] = 3; }
+  if (doors.RIGHT) { layout[cy][w - 1] = 3; layout[cy - 1][w - 1] = 3; layout[cy + 1][w - 1] = 3; }
+
   // 3 is internally used as "Doorway Floor" to distinguish from normal floor
   return layout;
 };
