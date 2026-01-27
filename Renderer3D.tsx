@@ -1026,96 +1026,10 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
         );
     };
 
-    const createShutterDoor = (x: number, z: number, rotY: number, key: string, neighborType: Room['type'] | null) => {
-        if (neighborType === 'HIDDEN' && doorOpenT > 0.1) {
-            return createHiddenHole(x, z, rotY, key);
-        }
-        const doorWidth = 3;
-        const doorHeight = 1.2;
-        const frameDepth = 0.2;
-        const frameThickness = 0.1;
-        const panelWidth = doorWidth / 2;
-        const panelHeight = doorHeight - frameThickness;
-        const openShift = (doorWidth / 2) + (panelWidth / 2) - 0.05;
-        const closedShift = panelWidth / 2;
-        const panelShift = closedShift + (openShift - closedShift) * doorOpenT;
-        const requiresKey = neighborType === 'CHEST' && room.type !== 'CHEST' && floorLevel > 1;
-        const hasKey = (playerKeys || 0) > 0;
-        const keyLocked = requiresKey && !hasKey;
-        const isLocked = (!room.cleared && room.type !== 'START' && room.type !== 'CHEST' && room.type !== 'DEVIL') || keyLocked;
-        const canPass = !isLocked;
-        let indicatorColor = canPass ? '#22c55e' : '#ef4444';
-        if (canPass && requiresKey) {
-            indicatorColor = '#fbbf24';
-        }
 
-        const panelColor = doorOpenT > 0.7 ? CONSTANTS.PALETTE.DOOR_OPEN : CONSTANTS.PALETTE.DOOR_LOCKED;
-        const handleGlow = doorOpenT > 0.7 ? '#22c55e' : '#ef4444';
 
-        return (
-            <group key={`door-${key}`} position={[x, 0.5, z]} rotation={[0, rotY, 0]}>
-                <mesh castShadow receiveShadow position={[0, (doorHeight / 2) - (frameThickness / 2), 0]}>
-                    <boxGeometry args={[doorWidth + frameThickness * 2, frameThickness, frameDepth]} />
-                    <meshStandardMaterial color={CONSTANTS.PALETTE.DOOR_FRAME} />
-                </mesh>
-                <mesh castShadow receiveShadow position={[-(doorWidth / 2) - (frameThickness / 2), 0, 0]}>
-                    <boxGeometry args={[frameThickness, doorHeight, frameDepth]} />
-                    <meshStandardMaterial color={CONSTANTS.PALETTE.DOOR_FRAME} />
-                </mesh>
-                <mesh castShadow receiveShadow position={[(doorWidth / 2) + (frameThickness / 2), 0, 0]}>
-                    <boxGeometry args={[frameThickness, doorHeight, frameDepth]} />
-                    <meshStandardMaterial color={CONSTANTS.PALETTE.DOOR_FRAME} />
-                </mesh>
-                <mesh castShadow receiveShadow position={[0, -(doorHeight / 2) + (frameThickness / 2), 0]}>
-                    <boxGeometry args={[doorWidth + frameThickness * 2, frameThickness, frameDepth]} />
-                    <meshStandardMaterial color={CONSTANTS.PALETTE.DOOR_FRAME} />
-                </mesh>
+    // Doors removed as per reset request
 
-                <mesh castShadow receiveShadow position={[-panelShift, 0, 0]}>
-                    <boxGeometry args={[panelWidth, panelHeight, 0.08]} />
-                    <meshStandardMaterial color={panelColor} emissive={panelColor} emissiveIntensity={0.25} />
-                </mesh>
-                <mesh castShadow receiveShadow position={[panelShift, 0, 0]}>
-                    <boxGeometry args={[panelWidth, panelHeight, 0.08]} />
-                    <meshStandardMaterial color={panelColor} emissive={panelColor} emissiveIntensity={0.25} />
-                </mesh>
-
-                <mesh position={[0, (doorHeight / 2) - 0.2, frameDepth / 2 + 0.04]}>
-                    <boxGeometry args={[0.24, 0.12, 0.06]} />
-                    <meshStandardMaterial color={indicatorColor} emissive={indicatorColor} emissiveIntensity={0.9} />
-                </mesh>
-                <mesh position={[0, -0.05, frameDepth / 2 + 0.03]}>
-                    <boxGeometry args={[0.18, 0.18, 0.05]} />
-                    <meshStandardMaterial color={handleGlow} emissive={handleGlow} emissiveIntensity={0.5} />
-                </mesh>
-                <mesh position={[-panelShift * 0.4, 0.1, frameDepth / 2 + 0.05]}>
-                    <boxGeometry args={[0.05, 0.7, 0.05]} />
-                    <meshStandardMaterial color="#f8fafc" emissive="#f8fafc" emissiveIntensity={0.6} />
-                </mesh>
-                <mesh position={[panelShift * 0.4, 0.1, frameDepth / 2 + 0.05]}>
-                    <boxGeometry args={[0.05, 0.7, 0.05]} />
-                    <meshStandardMaterial color="#f8fafc" emissive="#f8fafc" emissiveIntensity={0.6} />
-                </mesh>
-                <mesh position={[0, doorHeight / 2 + 0.08, 0]}>
-                    <boxGeometry args={[0.6, 0.15, 0.14]} />
-                    <meshStandardMaterial color="#9a7b52" emissive="#5c4a32" emissiveIntensity={0.25} />
-                </mesh>
-            </group>
-        );
-    };
-
-    if (room.doors.UP) {
-        wallMeshes.push(createShutterDoor(0, -((ROOM_HEIGHT - 1) / 2) + 0.5, 0, 'u', getNeighborType(0, -1)));
-    }
-    if (room.doors.DOWN) {
-        wallMeshes.push(createShutterDoor(0, ((ROOM_HEIGHT - 1) / 2) - 0.5, 0, 'd', getNeighborType(0, 1)));
-    }
-    if (room.doors.LEFT) {
-        wallMeshes.push(createShutterDoor(-((ROOM_WIDTH - 1) / 2) + 0.5, 0, Math.PI / 2, 'l', getNeighborType(-1, 0)));
-    }
-    if (room.doors.RIGHT) {
-        wallMeshes.push(createShutterDoor(((ROOM_WIDTH - 1) / 2) - 0.5, 0, Math.PI / 2, 'r', getNeighborType(1, 0)));
-    }
 
     return (
         <group>

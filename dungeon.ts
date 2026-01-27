@@ -310,12 +310,11 @@ export const carveDoors = (layout: number[][], doors: Room['doors']) => {
   const cx = Math.floor(w / 2);
   const cy = Math.floor(h / 2);
 
-  // Door format: set tile to 0 (floor) and maybe a special ID for physics
-  if (doors.UP) { layout[0][cx] = 3; layout[0][cx - 1] = 3; layout[0][cx + 1] = 3; }
-  if (doors.DOWN) { layout[h - 1][cx] = 3; layout[h - 1][cx - 1] = 3; layout[h - 1][cx + 1] = 3; }
-  if (doors.LEFT) { layout[cy][0] = 3; layout[cy - 1][0] = 3; layout[cy + 1][0] = 3; }
-  if (doors.RIGHT) { layout[cy][w - 1] = 3; layout[cy - 1][w - 1] = 3; layout[cy + 1][w - 1] = 3; }
+  // Door format: set tile to 0 (floor) to allow free passage
+  if (doors.UP) { layout[0][cx] = 0; layout[0][cx - 1] = 0; layout[0][cx + 1] = 0; }
+  if (doors.DOWN) { layout[h - 1][cx] = 0; layout[h - 1][cx - 1] = 0; layout[h - 1][cx + 1] = 0; }
+  if (doors.LEFT) { layout[cy][0] = 0; layout[cy - 1][0] = 0; layout[cy + 1][0] = 0; }
+  if (doors.RIGHT) { layout[cy][w - 1] = 0; layout[cy - 1][w - 1] = 0; layout[cy + 1][w - 1] = 0; }
 
-  // 3 is internally used as "Doorway Floor" to distinguish from normal floor
   return layout;
 };

@@ -1098,25 +1098,25 @@ export class GameEngine {
                     room.layout[y][x] = value;
                 };
                 if (dir === Direction.UP) {
-                    mark(cx, 0, 3);
+                    mark(cx, 0, 0);
                     mark(cx - 1, 0, 0);
                     mark(cx + 1, 0, 0);
                     mark(cx, 1, 0);
                     mark(cx - 1, 1, 0);
                 } else if (dir === Direction.DOWN) {
-                    mark(cx, h - 1, 3);
+                    mark(cx, h - 1, 0);
                     mark(cx - 1, h - 1, 0);
                     mark(cx + 1, h - 1, 0);
                     mark(cx, h - 2, 0);
                     mark(cx + 1, h - 2, 0);
                 } else if (dir === Direction.LEFT) {
-                    mark(0, cy, 3);
+                    mark(0, cy, 0);
                     mark(0, cy - 1, 0);
                     mark(0, cy + 1, 0);
                     mark(1, cy, 0);
                     mark(1, cy - 1, 0);
                 } else if (dir === Direction.RIGHT) {
-                    mark(w - 1, cy, 3);
+                    mark(w - 1, cy, 0);
                     mark(w - 1, cy - 1, 0);
                     mark(w - 1, cy + 1, 0);
                     mark(w - 2, cy, 0);
@@ -2412,28 +2412,42 @@ export class GameEngine {
     }
 
     checkCollision(ent: Entity): boolean {
-        if (!this.currentRoom) return false;
-        const layout = this.currentRoom.layout;
         const ts = CONSTANTS.TILE_SIZE;
-        const doorOpen = this.currentRoom.doorAnim?.state === 'open' || (!this.currentRoom.doorAnim && this.currentRoom.cleared);
+        const startX = Math.floor(ent.x / ts);
+        const endX = Math.floor((ent.x + ent.w - 0.01) / ts);
+        const startY = Math.floor(ent.y / ts);
+        const endY = Math.floor((ent.y + ent.h - 0.01) / ts);
 
-        // Convert to local coordinates relative to the current room
-        const roomOriginX = this.currentRoom.x * CONSTANTS.CANVAS_WIDTH;
-        const roomOriginY = this.currentRoom.y * CONSTANTS.CANVAS_HEIGHT;
-        const localX = ent.x - roomOriginX;
-        const localY = ent.y - roomOriginY;
-
-        const startX = Math.floor(localX / ts);
-        const endX = Math.floor((localX + ent.w - 0.01) / ts);
-        const startY = Math.floor(localY / ts);
-        const endY = Math.floor((localY + ent.h - 0.01) / ts);
+        // Helper to find room at global grid coordinates
+        const getRoomAt = (gx: number, gy: number) => {
+            const rx = Math.floor(gx / CONSTANTS.ROOM_WIDTH);
+            const ry = Math.floor(gy / CONSTANTS.ROOM_HEIGHT);
+            return this.dungeon.find(r => r.x === rx && r.y === ry);
+        };
 
         for (let y = startY; y <= endY; y++) {
             for (let x = startX; x <= endX; x++) {
-                // Out of bounds is solid
-                if (y < 0 || y >= layout.length || x < 0 || x >= layout[0].length) return true;
-                const tile = layout[y][x];
-                // 1 = Wall, 2 = Rock
+                // Find which room this tile belongs to
+                const room = getRoomAt(x, y);
+
+                // If no room exists at these coordinates, it's void space (solid)
+                if (!room) return true;
+
+                // Calculate local coordinates within that room
+                // Use modulo to handle coordinates correctly, ensuring positive indices
+                const lx = ((x % CONSTANTS.ROOM_WIDTH) + CONSTANTS.ROOM_WIDTH) % CONSTANTS.ROOM_WIDTH;
+                const ly = ((y % CONSTANTS.ROOM_HEIGHT) + CONSTANTS.ROOM_HEIGHT) % CONSTANTS.ROOM_HEIGHT;
+
+                const layout = room.layout;
+                // Safety check for array bounds (should be caught by logic above, but good for safety)
+                if (ly < 0 || ly >= layout.length || lx < 0 || lx >= layout[0].length) continue;
+
+                const tile = layout[ly][lx];
+
+                // 1 = Wall, 2 = Rock.
+                // Note: Doors (3) are now Floor (0) so they won't block, but keeping logic just in case.
+                const doorOpen = room.doorAnim?.state === 'open' || (!room.doorAnim && room.cleared);
+
                 if (tile === 1 || tile === 2) return true;
                 if (tile === 3 && !doorOpen) return true;
             }
