@@ -4,6 +4,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import { GameEngine } from './game';
 import { Entity, EntityType, EnemyType, PlayerEntity, EnemyEntity, ProjectileEntity, ItemEntity, BombEntity, RemotePlayerEntity, Room, SkullEntity, ItemType } from './types';
+
+
 import { CONSTANTS } from './constants';
 import * as THREE from 'three';
 import { AssetLoader } from './assets';
@@ -12,9 +14,11 @@ import { ITEMS, DROPS } from './config/items';
 import { CHARACTERS } from './config/characters';
 import { SPRITES } from './sprites';
 import { ROOM_THEMES } from './config/themes';
+import { FreeVoxelMesh } from './components/FreeVoxelMesh';
+import { VOXEL_MODELS } from './voxelModels';
 
 interface RendererProps {
-  engine: GameEngine;
+    engine: GameEngine;
 }
 
 // CONSTANTS
@@ -324,15 +328,15 @@ const dummy = new THREE.Object3D();
 
 const VoxelMesh: React.FC<VoxelMeshProps> = React.memo(({ spriteMatrix, colors, scaleFactor, opacity = 1, flash = false, cropBottomRatio = 0 }) => {
     const meshRef = useRef<THREE.InstancedMesh>(null);
-    
+
     // Process Sprite Data into Voxel Positions
     const voxels = useMemo(() => {
-        const data: {x: number, y: number, color: THREE.Color}[] = [];
+        const data: { x: number, y: number, color: THREE.Color }[] = [];
         const h = spriteMatrix.length;
         const w = spriteMatrix[0].length;
         const cropRatio = Math.max(0, Math.min(0.9, cropBottomRatio));
         const cropRowLimit = Math.floor(h * (1 - cropRatio));
-        
+
         // Center offsets
         const ox = w / 2;
         const oy = h; // Pivot at bottom
@@ -342,14 +346,14 @@ const VoxelMesh: React.FC<VoxelMeshProps> = React.memo(({ spriteMatrix, colors, 
                 if (cropRatio > 0 && r >= cropRowLimit) return;
                 if (pixel > 0 && colors[pixel]) {
                     // Invert Y because array 0 is top
-                    const y = (h - 1 - r); 
-                    
+                    const y = (h - 1 - r);
+
                     const col = new THREE.Color(flash ? '#ffffff' : colors[pixel]);
                     if (flash) col.multiplyScalar(2.0); // Bright flash
 
                     data.push({
                         x: c - ox,
-                        y: y - oy + (h/2), // Center vertically relative to height
+                        y: y - oy + (h / 2), // Center vertically relative to height
                         color: col
                     });
                 }
@@ -372,7 +376,7 @@ const VoxelMesh: React.FC<VoxelMeshProps> = React.memo(({ spriteMatrix, colors, 
 
     useLayoutEffect(() => {
         if (!meshRef.current) return;
-        
+
         // Voxel Size logic: 
         // The entity has a width of `scaleFactor` (e.g. 1 unit).
         // The sprite is 16 pixels wide.
@@ -380,7 +384,7 @@ const VoxelMesh: React.FC<VoxelMeshProps> = React.memo(({ spriteMatrix, colors, 
         const voxelSize = scaleFactor / 16;
         const h = spriteMatrix.length;
         const yOffset = (-h / 2) - minVoxelY;
-        
+
         voxels.forEach((v, i) => {
             dummy.position.set(v.x * voxelSize, (v.y + yOffset) * voxelSize, 0);
             dummy.scale.set(voxelSize, voxelSize, voxelSize * 2); // Thicker Z for solidity
@@ -388,7 +392,7 @@ const VoxelMesh: React.FC<VoxelMeshProps> = React.memo(({ spriteMatrix, colors, 
             meshRef.current!.setMatrixAt(i, dummy.matrix);
             meshRef.current!.setColorAt(i, v.color);
         });
-        
+
         meshRef.current.instanceMatrix.needsUpdate = true;
         if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true;
     }, [voxels, scaleFactor, minVoxelY, spriteMatrix.length]);
@@ -396,11 +400,11 @@ const VoxelMesh: React.FC<VoxelMeshProps> = React.memo(({ spriteMatrix, colors, 
     return (
         <instancedMesh ref={meshRef} args={[undefined, undefined, voxels.length]} castShadow receiveShadow>
             <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial 
-                roughness={0.5} 
-                metalness={0.1} 
-                transparent={opacity < 1} 
-                opacity={opacity} 
+            <meshStandardMaterial
+                roughness={0.5}
+                metalness={0.1}
+                transparent={opacity < 1}
+                opacity={opacity}
             />
         </instancedMesh>
     );
@@ -421,6 +425,7 @@ const buildBossPalette = (color: string) => {
     return ['', `#${base.getHexString()}`, `#${shadow.getHexString()}`, `#${highlight.getHexString()}`];
 };
 
+
 const getEntityAssetData = (e: Entity, engine: GameEngine) => {
     let spriteMatrix = SPRITES.PLAYER; // Default
     let palette = ['', '#fff', '#ccc', '#888'];
@@ -430,13 +435,7 @@ const getEntityAssetData = (e: Entity, engine: GameEngine) => {
         const char = CHARACTERS.find(c => c.id === characterId);
         if (char) {
             spriteMatrix = SPRITES[char.sprite as keyof typeof SPRITES] || SPRITES.PLAYER;
-            // Map Character Palette
             const P = CONSTANTS.PALETTE;
-            // The mapping depends on how AssetLoader did it. 
-            // In assets.ts, we see specific arrays for specific sprites. 
-            // We need to approximate that logic here or duplicate it carefully.
-            
-            // Generic fallback for custom colors if strict mapping is hard
             if (char.sprite === 'PLAYER') palette = ['', P.PLAYER_MAIN, P.PLAYER_SHADOW, P.PLAYER_SKIN];
             else if (char.sprite === 'PLAYER_TANK') palette = ['', '#15803d', '#14532d', '#86efac'];
             else if (char.sprite === 'PLAYER_ROGUE') palette = ['', '#eab308', '#a16207', '#fef08a'];
@@ -468,19 +467,16 @@ const getEntityAssetData = (e: Entity, engine: GameEngine) => {
             const bossSpriteKey = bossConfig?.sprite;
             if (bossSpriteKey && bossSpriteKey in SPRITES) {
                 spriteMatrix = SPRITES[bossSpriteKey as keyof typeof SPRITES];
-            } else if (bossSpriteKey === 'ENEMY_BOSS') {
-                spriteMatrix = SPRITES.BOSS;
             } else {
                 spriteMatrix = SPRITES.BOSS;
             }
             palette = BOSS_PALETTES[bossId] || (bossConfig?.color ? buildBossPalette(bossConfig.color) : ['', P.BOSS_MAIN, P.BOSS_HIGHLIGHT, '#000000']);
         } else if (en.enemyType === 'DASHER') {
-             // Re-use chaser sprite but color
-             spriteMatrix = SPRITES.ENEMY_CHASER;
-             palette = ['', '#fbbf24', '#b45309', '#fff']; // Orange/Yellow
+            spriteMatrix = SPRITES.ENEMY_CHASER;
+            palette = ['', '#fbbf24', '#b45309', '#fff'];
         } else if (en.enemyType === 'ORBITER') {
-             spriteMatrix = SPRITES.ENEMY_CHASER;
-             palette = ['', '#db2777', '#be185d', '#fff']; // Pink
+            spriteMatrix = SPRITES.ENEMY_CHASER;
+            palette = ['', '#db2777', '#be185d', '#fff'];
         }
         if (en.elite && en.enemyType !== 'BOSS') {
             palette = buildEnemyPalette('#f59e0b');
@@ -489,17 +485,11 @@ const getEntityAssetData = (e: Entity, engine: GameEngine) => {
         const it = e as ItemEntity;
         const P = CONSTANTS.PALETTE;
         const itemConfig = ITEMS.find(i => i.type === it.itemType) || DROPS.find(d => d.type === it.itemType);
-        
+
         if (itemConfig) {
             spriteMatrix = SPRITES[itemConfig.sprite as keyof typeof SPRITES] || SPRITES.ITEM_BOX;
-            // Specific item palettes from assets.ts
             if (itemConfig.sprite === 'ITEM_MEAT') palette = ['', '#fca5a5', '#dc2626', '#fef2f2'];
             else if (itemConfig.sprite === 'ITEM_SWORD') palette = ['', '#94a3b8', '#475569', '#e2e8f0'];
-            else if (itemConfig.sprite === 'ITEM_SYRINGE') palette = ['', '#e0e7ff', '#ef4444', '#a5f3fc'];
-            else if (itemConfig.sprite === 'ITEM_MUG') palette = ['', '#78350f', '#92400e', '#451a03'];
-            else if (itemConfig.sprite === 'ITEM_SPRING') palette = ['', '#9ca3af', '#4b5563', '#d1d5db'];
-            else if (itemConfig.sprite === 'ITEM_LENS') palette = ['', '#60a5fa', '#1e3a8a', '#93c5fd'];
-            else if (itemConfig.sprite === 'ITEM_EYE') palette = ['', '#fef3c7', '#d97706', '#000000'];
             else if (itemConfig.sprite === 'HEART') palette = ['', P.HEART_MAIN, P.HEART_SHADOW, '#ffffff'];
             else if (itemConfig.sprite.startsWith('ITEM_SIGIL_')) palette = buildItemPalette(itemConfig.color);
             else palette = ['', P.ITEM_GOLD, P.ITEM_SHADOW, '#ffffff'];
@@ -549,7 +539,7 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
             const cy = entity.y + entity.h / 2;
             const x = to3D(cx, CONSTANTS.CANVAS_WIDTH);
             const z = to3D(cy, CONSTANTS.CANVAS_HEIGHT);
-            
+
             // Base Height
             let y = width / 2; // Center of voxel mesh (which is 1 unit high normalized) relative to floor
 
@@ -559,9 +549,9 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
             }
 
             // Bobbing Animation for Items and Flying Enemies
-            const isFlying = (entity.type === EntityType.ENEMY && (entity as EnemyEntity).flying) || 
-                             entity.type === EntityType.ITEM;
-            
+            const isFlying = (entity.type === EntityType.ENEMY && (entity as EnemyEntity).flying) ||
+                entity.type === EntityType.ITEM;
+
             if (isFlying) {
                 y += Math.sin(state.clock.elapsedTime * 4 + bobOffset.current) * 0.1;
             }
@@ -569,48 +559,20 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
             groupRef.current.position.set(x, y, z);
 
             // Rotation Logic
-    if (entity.type === EntityType.PLAYER || entity.type === EntityType.REMOTE_PLAYER || entity.type === EntityType.ENEMY) {
-                // Face movement direction
+            if (entity.type === EntityType.PLAYER || entity.type === EntityType.REMOTE_PLAYER || entity.type === EntityType.ENEMY) {
                 const vx = entity.velocity.x;
                 const vy = entity.velocity.y;
                 if (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
-                    // In 3D: X is Right, Z is Down (South).
-                    // Angle 0 is facing +X (Right).
-                    // We want: 
-                    // Right (+x) -> 0 rad
-                    // Down (+y in 2D / +z in 3D) -> -PI/2
-                    const targetRot = Math.atan2(-vy, vx); // Note: Inverting Y for 3D mapping usually
-                    
-                    // Smooth rotation
+                    const targetRot = Math.atan2(-vy, vx);
                     let diff = targetRot - rotationRef.current;
-                    // Normalize angle
                     while (diff > Math.PI) diff -= Math.PI * 2;
                     while (diff < -Math.PI) diff += Math.PI * 2;
-                    
                     rotationRef.current += diff * 0.2;
                 }
-                // Apply rotation around Y axis
-                // Offset by PI/2 because sprites usually face "Front" (South) by default? 
-                // Our sprites are drawn front-facing. 
-                // If I move right, I want the side of the voxel model? No, I want the face.
-                // Let's assume the sprite is the "Front" view.
-                // If I move Right, I rotate -90 deg so the front faces right.
-                // Actually, let's keep it simple: The voxel model is a 3D extrusion of the front view.
-                // It looks like a "cardboard cutout" with depth.
-                // If we rotate it 90 degrees, it looks thin.
-                // SO: For "Paper Mario" / Voxel style, we might actually want to Billboard usually?
-                // BUT the prompt asked for "3D化" (3D-ification).
-                // Let's assume we WANT the rotation, even if it reveals the side profile.
                 groupRef.current.rotation.y = rotationRef.current;
             } else if (entity.type === EntityType.ITEM) {
-                // Spin items only, keep overlays fixed
                 if (itemSpinRef.current) itemSpinRef.current.rotation.y += 0.02;
                 groupRef.current.rotation.y = 0;
-                if (itemHeartsRef.current) {
-                    const camForward = new THREE.Vector3(0, 0, -1).applyQuaternion(engine.cameraQuaternion).normalize();
-                    const offset = camForward.multiplyScalar(-0.25);
-                    itemHeartsRef.current.position.set(offset.x, -0.25, offset.z);
-                }
             } else {
                 groupRef.current.rotation.y = 0;
             }
@@ -629,14 +591,13 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
 
     // --- RENDER BASED ON TYPE ---
 
-    // 1. Projectiles: Pure 3D Geometry (Sphere)
     if (entity.type === EntityType.PROJECTILE) {
         const p = entity as ProjectileEntity;
         const color = p.ownerId === 'player' ? CONSTANTS.COLORS.PROJECTILE_FRIENDLY : CONSTANTS.COLORS.PROJECTILE_ENEMY;
         return (
             <group ref={groupRef}>
                 <mesh castShadow>
-                    <sphereGeometry args={[width/2, 16, 16]} />
+                    <sphereGeometry args={[width / 2, 16, 16]} />
                     <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} toneMapped={false} />
                 </mesh>
                 <pointLight color={color} intensity={2} distance={3} decay={2} />
@@ -644,19 +605,17 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
         );
     }
 
-    // 2. Obstacles: Pure 3D Geometry (Box)
     if (entity.type === EntityType.OBSTACLE) {
-         return (
-             <group ref={groupRef}>
-                 <mesh castShadow receiveShadow>
-                     <boxGeometry args={[width, height, width]} />
-                     <meshStandardMaterial color="white" />
-                 </mesh>
-             </group>
+        return (
+            <group ref={groupRef}>
+                <mesh castShadow receiveShadow>
+                    <boxGeometry args={[width, height, width]} />
+                    <meshStandardMaterial color="white" />
+                </mesh>
+            </group>
         );
     }
 
-    // 3. Bombs
     if (entity.type === EntityType.BOMB) {
         return (
             <group ref={groupRef}>
@@ -669,36 +628,30 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
         );
     }
 
-    // 4. Trapdoors: Flat
     if (entity.type === EntityType.TRAPDOOR) {
-         return (
-             <group ref={groupRef}>
-                 <mesh position={[0, 0.06, 0]} rotation={[-Math.PI/2, 0, 0]} receiveShadow>
-                     <ringGeometry args={[width * 0.35, width * 0.5, 24]} />
-                     <meshStandardMaterial color="#1f2937" />
-                 </mesh>
-                 <mesh position={[0, 0.02, 0]} rotation={[-Math.PI/2, 0, 0]}>
-                     <circleGeometry args={[width * 0.35, 24]} />
-                     <meshStandardMaterial color="#000" />
-                 </mesh>
-                 <mesh position={[0, -0.4, 0]}>
-                     <cylinderGeometry args={[width * 0.34, width * 0.34, 0.8, 24, 1, true]} />
-                     <meshStandardMaterial color="#050505" side={THREE.DoubleSide} />
-                 </mesh>
-             </group>
-         );
+        return (
+            <group ref={groupRef}>
+                <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+                    <ringGeometry args={[width * 0.35, width * 0.5, 24]} />
+                    <meshStandardMaterial color="#1f2937" />
+                </mesh>
+                <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                    <circleGeometry args={[width * 0.35, 24]} />
+                    <meshStandardMaterial color="#000" />
+                </mesh>
+            </group>
+        );
     }
 
-    // 5. Skull Marker
     if (entity.type === EntityType.SKULL) {
         const skull = entity as SkullEntity;
         return (
             <group ref={groupRef}>
-                <VoxelMesh 
-                    spriteMatrix={spriteMatrix} 
-                    colors={palette} 
-                    scaleFactor={width} 
-                    flash={false} 
+                <VoxelMesh
+                    spriteMatrix={spriteMatrix}
+                    colors={palette}
+                    scaleFactor={width}
+                    flash={false}
                 />
                 <Text
                     position={[0, -0.35, 0]}
@@ -714,18 +667,37 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
     }
 
     // 6. Characters, Items, Enemies: VOXEL MESHES
-    const isFlash = (entity.flashTimer && entity.flashTimer > 0) || 
-                    (entity.type === EntityType.PLAYER && (entity as PlayerEntity).invincibleTimer > 0 && Math.floor((entity as PlayerEntity).invincibleTimer / 4) % 2 === 0);
+    const isFlash = (entity.flashTimer && entity.flashTimer > 0) ||
+        (entity.type === EntityType.PLAYER && (entity as PlayerEntity).invincibleTimer > 0 && Math.floor((entity as PlayerEntity).invincibleTimer / 4) % 2 === 0);
 
     if (isPlayerEntity) {
         return (
             <group ref={groupRef}>
-                <VoxelMesh 
-                    spriteMatrix={spriteMatrix} 
-                    colors={palette} 
-                    scaleFactor={width * 0.7} 
-                    flash={!!isFlash} 
+                <VoxelMesh
+                    spriteMatrix={spriteMatrix}
+                    colors={palette}
+                    scaleFactor={width * 0.7}
+                    flash={!!isFlash}
                     cropBottomRatio={0.4}
+                />
+            </group>
+        );
+    }
+
+    // [NEW] Check for Voxel Model (JSON Imported)
+    // [NEW] Check for Voxel Model (JSON Imported)
+    const en = entity as EnemyEntity;
+    const lookupId = en.bossId || en.enemyId;
+    const enemyConfig = lookupId ? (ENEMIES.find(e => e.id === lookupId) || BOSSES.find(e => e.id === lookupId)) : undefined;
+    const voxelModelId = enemyConfig?.voxelModelId;
+
+    if (voxelModelId && VOXEL_MODELS[voxelModelId]) {
+        return (
+            <group ref={groupRef}>
+                <FreeVoxelMesh
+                    voxelData={VOXEL_MODELS[voxelModelId]}
+                    scaleFactor={width}
+                    flash={!!isFlash}
                 />
             </group>
         );
@@ -742,35 +714,10 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
                         <torusGeometry args={[0.16, 0.05, 8, 16]} />
                         <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={0.5} />
                     </mesh>
-                    <mesh castShadow receiveShadow position={[0.24, 0.12, 0]}>
-                        <boxGeometry args={[0.22, 0.06, 0.08]} />
-                        <meshStandardMaterial color="#fcd34d" emissive="#f59e0b" emissiveIntensity={0.4} />
-                    </mesh>
-                    <mesh castShadow receiveShadow position={[0.34, 0.12, 0]}>
-                        <boxGeometry args={[0.08, 0.12, 0.06]} />
-                        <meshStandardMaterial color="#fcd34d" emissive="#f59e0b" emissiveIntensity={0.4} />
-                    </mesh>
                 </group>
             );
         }
-        if (item.itemType === ItemType.BOMB) {
-            return (
-                <group ref={groupRef}>
-                    <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
-                        <sphereGeometry args={[0.18, 10, 10]} />
-                        <meshStandardMaterial color="#111827" emissive="#ef4444" emissiveIntensity={0.35} />
-                    </mesh>
-                    <mesh castShadow receiveShadow position={[0, 0.3, 0]}>
-                        <boxGeometry args={[0.04, 0.12, 0.04]} />
-                        <meshStandardMaterial color="#9ca3af" />
-                    </mesh>
-                    <mesh position={[0, 0.38, 0]}>
-                        <sphereGeometry args={[0.04, 8, 8]} />
-                        <meshStandardMaterial color="#f97316" emissive="#f97316" emissiveIntensity={0.7} />
-                    </mesh>
-                </group>
-            );
-        }
+
         const cost = item.costHearts || 0;
         const heartCount = Math.max(0, Math.min(cost, 4));
         const heartSpacing = 0.12;
@@ -778,11 +725,11 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
         return (
             <group ref={groupRef}>
                 <group ref={itemSpinRef}>
-                    <VoxelMesh 
-                        spriteMatrix={spriteMatrix} 
-                        colors={palette} 
-                        scaleFactor={width} 
-                        flash={!!isFlash} 
+                    <VoxelMesh
+                        spriteMatrix={spriteMatrix}
+                        colors={palette}
+                        scaleFactor={width}
+                        flash={!!isFlash}
                     />
                 </group>
                 {glowColor && (
@@ -810,61 +757,16 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
                     <meshBasicMaterial color={bossGlowColor} transparent opacity={0.35} blending={THREE.AdditiveBlending} />
                 </mesh>
             )}
-            {showEnemyGlow && (
-                <mesh>
-                    <sphereGeometry args={[width * 0.7, 10, 10]} />
-                    <meshBasicMaterial color={palette[1] || '#ffffff'} transparent opacity={0.3} blending={THREE.AdditiveBlending} />
-                </mesh>
-            )}
-            {(isBossEntity && isLayeredBoss) && (
-                <>
-                    <group position={[0, 0.05, -width * 0.08]}>
-                        <VoxelMesh 
-                            spriteMatrix={spriteMatrix} 
-                            colors={palette} 
-                            scaleFactor={width * 1.05} 
-                            flash={!!isFlash} 
-                        />
-                    </group>
-                    <group position={[0, -0.03, width * 0.08]}>
-                        <VoxelMesh 
-                            spriteMatrix={spriteMatrix} 
-                            colors={palette} 
-                            scaleFactor={width * 0.97} 
-                            flash={!!isFlash} 
-                        />
-                    </group>
-                </>
-            )}
-            {(!isBossEntity && isLayeredEnemy) && (
-                <>
-                    <group position={[0, 0.04, -width * 0.06]}>
-                        <VoxelMesh 
-                            spriteMatrix={spriteMatrix} 
-                            colors={palette} 
-                            scaleFactor={width * 1.04} 
-                            flash={!!isFlash} 
-                        />
-                    </group>
-                    <group position={[0, -0.03, width * 0.06]}>
-                        <VoxelMesh 
-                            spriteMatrix={spriteMatrix} 
-                            colors={palette} 
-                            scaleFactor={width * 0.96} 
-                            flash={!!isFlash} 
-                        />
-                    </group>
-                </>
-            )}
-            <VoxelMesh 
-                spriteMatrix={spriteMatrix} 
-                colors={palette} 
-                scaleFactor={(isBossEntity && isLayeredBoss) || (!isBossEntity && isLayeredEnemy) ? width * 1.08 : width} 
-                flash={!!isFlash} 
+            <VoxelMesh
+                spriteMatrix={spriteMatrix}
+                colors={palette}
+                scaleFactor={width}
+                flash={!!isFlash}
             />
         </group>
     );
 });
+
 
 const ProjectileField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }) => {
     const orbRef = useRef<THREE.InstancedMesh>(null);
@@ -1032,7 +934,7 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
 
             // Floor
             floorMeshes.push(
-                <mesh key={`f-${key}`} position={[x, 0, z]} rotation={[-Math.PI/2, 0, 0]} receiveShadow>
+                <mesh key={`f-${key}`} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
                     <planeGeometry args={[1, 1]} />
                     <meshStandardMaterial map={floorTex} color={tile === 3 ? theme.wall.shadow : "#ffffff"} />
                 </mesh>
@@ -1195,23 +1097,23 @@ const DungeonMesh: React.FC<{ engine: GameEngine, assets: AssetLoader }> = React
     };
 
     if (room.doors.UP) {
-        wallMeshes.push(createShutterDoor(0, -((ROOM_HEIGHT-1)/2) + 0.5, 0, 'u', getNeighborType(0, -1)));
+        wallMeshes.push(createShutterDoor(0, -((ROOM_HEIGHT - 1) / 2) + 0.5, 0, 'u', getNeighborType(0, -1)));
     }
     if (room.doors.DOWN) {
-        wallMeshes.push(createShutterDoor(0, ((ROOM_HEIGHT-1)/2) - 0.5, 0, 'd', getNeighborType(0, 1)));
+        wallMeshes.push(createShutterDoor(0, ((ROOM_HEIGHT - 1) / 2) - 0.5, 0, 'd', getNeighborType(0, 1)));
     }
     if (room.doors.LEFT) {
-        wallMeshes.push(createShutterDoor(-((ROOM_WIDTH-1)/2) + 0.5, 0, Math.PI/2, 'l', getNeighborType(-1, 0)));
+        wallMeshes.push(createShutterDoor(-((ROOM_WIDTH - 1) / 2) + 0.5, 0, Math.PI / 2, 'l', getNeighborType(-1, 0)));
     }
     if (room.doors.RIGHT) {
-        wallMeshes.push(createShutterDoor(((ROOM_WIDTH-1)/2) - 0.5, 0, Math.PI/2, 'r', getNeighborType(1, 0)));
+        wallMeshes.push(createShutterDoor(((ROOM_WIDTH - 1) / 2) - 0.5, 0, Math.PI / 2, 'r', getNeighborType(1, 0)));
     }
 
     return (
         <group>
             {floorMeshes}
             {wallMeshes}
-            <mesh position={[0, -0.1, 0]} rotation={[-Math.PI/2, 0, 0]}>
+            <mesh position={[0, -0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <planeGeometry args={[30, 20]} />
                 {bgTex ? (
                     <meshBasicMaterial map={bgTex} color={theme.bg} />
@@ -1324,17 +1226,17 @@ const ParticleField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }) 
                 const prev = prevProjectiles.current.get(p.id);
                 if (prev) {
                     const dir = pos.clone().sub(prev.pos);
-                const dist = dir.length();
-                if (dist > 0.01) {
-                    const color = new THREE.Color(p.ownerId === 'player' ? CONSTANTS.COLORS.PROJECTILE_FRIENDLY : CONSTANTS.COLORS.PROJECTILE_ENEMY);
-                    const steps = Math.min(3, Math.ceil(dist / 0.12));
-                    for (let s = 0; s < steps; s++) {
-                        const t = (s + 1) / (steps + 1);
-                        const trailPos = prev.pos.clone().lerp(pos, t);
-                        spawnParticle(trailPos, new THREE.Vector3(0, 0.03, 0), 0.45, 0.08, color);
+                    const dist = dir.length();
+                    if (dist > 0.01) {
+                        const color = new THREE.Color(p.ownerId === 'player' ? CONSTANTS.COLORS.PROJECTILE_FRIENDLY : CONSTANTS.COLORS.PROJECTILE_ENEMY);
+                        const steps = Math.min(3, Math.ceil(dist / 0.12));
+                        for (let s = 0; s < steps; s++) {
+                            const t = (s + 1) / (steps + 1);
+                            const trailPos = prev.pos.clone().lerp(pos, t);
+                            spawnParticle(trailPos, new THREE.Vector3(0, 0.03, 0), 0.45, 0.08, color);
+                        }
                     }
                 }
-            }
             } else if (ent.type === EntityType.BOMB) {
                 const b = ent as BombEntity;
                 const cx = b.x + b.w / 2;
@@ -1478,14 +1380,17 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
 
     return (
         <group>
-            <ambientLight intensity={0.6} />
-            <directionalLight 
-                position={[10, 20, 10]} 
-                intensity={1.0} 
-                castShadow 
+            <ambientLight intensity={0.7} />
+            <directionalLight
+                position={[50, 80, 30]}
+                intensity={1.5}
+                castShadow
+                shadow-mapSize={[2048, 2048]}
                 shadow-bias={-0.0001}
-            />
-            
+            >
+                <orthographicCamera attach="shadow-camera" args={[-40, 40, 40, -40]} />
+            </directionalLight>
+
             <pointLight position={[0, 8, 0]} intensity={0.5} distance={20} />
 
             <group key={roomKey}>
@@ -1495,7 +1400,7 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
             <ParticleField engine={engine} />
             <ProjectileField engine={engine} />
             <EntityGroup key={engine.player.id} entity={engine.player} engine={engine} />
-            
+
             {[...engine.entities.filter(ent => ent.type !== EntityType.PROJECTILE), ...Array.from(engine.remotePlayers.values())].map(ent => (
                 <EntityGroup key={ent.id} entity={ent} engine={engine} />
             ))}

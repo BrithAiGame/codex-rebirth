@@ -53,9 +53,9 @@ export enum ItemType {
   DAMAGE_UP = 'DAMAGE_UP',
   FIRE_RATE_UP = 'FIRE_RATE_UP',
   SHOT_SPEED_UP = 'SHOT_SPEED_UP',
-  RANGE_UP = 'RANGE_UP',           
-  BULLET_SIZE_UP = 'BULLET_SIZE_UP', 
-  TRIPLE_SHOT = 'TRIPLE_SHOT',     
+  RANGE_UP = 'RANGE_UP',
+  BULLET_SIZE_UP = 'BULLET_SIZE_UP',
+  TRIPLE_SHOT = 'TRIPLE_SHOT',
   QUAD_SHOT = 'QUAD_SHOT',
   KNOCKBACK_UP = 'KNOCKBACK_UP',
   GLASS_CANNON = 'GLASS_CANNON', // New Item
@@ -240,6 +240,14 @@ export interface Entity extends Rect {
   markedForDeletion: boolean;
   flashTimer?: number; // Visual: Flash white when hit
   visualZ?: number; // For 3D floating effects
+  voxelData?: VoxelData[];
+}
+
+export interface VoxelData {
+  x: number;
+  y: number;
+  z: number;
+  color: string;
 }
 
 export interface PlayerEntity extends Entity {
@@ -268,11 +276,11 @@ export interface EnemyEntity extends Entity {
   elite?: boolean;
   // Unified stats for enemies (Speed, Damage, etc.)
   stats: {
-      speed: number;
-      damage: number;
-      fireRate: number;
-      shotSpeed: number;
-      range: number;
+    speed: number;
+    damage: number;
+    fireRate: number;
+    shotSpeed: number;
+    range: number;
   };
 }
 

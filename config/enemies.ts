@@ -10,20 +10,21 @@ export interface EnemyConfig {
   hpBase: number;
   hpPerLevel: number;
   // Stats
-  speed: number;       
+  speed: number;
   damage: number;
-  fireRate: number;    
-  shotSpeed: number;   
-  range: number;       
+  fireRate: number;
+  shotSpeed: number;
+  range: number;
   // Visuals
   color: string;
   size: number;
   sprite: string;
-  weight: number; 
+  weight: number;
   minFloor: number;
   ai: 'CHASE' | 'SHOOT' | 'DASHER' | 'TANK' | 'ORBIT' | 'BOSS';
   scoreValue: number;
   flying: boolean; // Config property
+  voxelModelId?: string; // Optional JSON model ID
 }
 
 export const ENEMIES: EnemyConfig[] = [
@@ -47,7 +48,8 @@ export const ENEMIES: EnemyConfig[] = [
     minFloor: 1,
     ai: 'CHASE',
     scoreValue: 10,
-    flying: true // Ghosts fly
+    flying: true, // Ghosts fly
+    voxelModelId: 'robot'
   },
   {
     id: 'dasher',
@@ -69,10 +71,12 @@ export const ENEMIES: EnemyConfig[] = [
     minFloor: 1,
     ai: 'DASHER',
     scoreValue: 15,
-    flying: false // Dasher walks
+    flying: false, // Dasher walks
+    voxelModelId: 'robot'
   },
   {
     id: 'eye',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Floating Eye',
     nameKey: 'ENEMY_EYE_NAME',
@@ -95,6 +99,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'orbiter',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Orbiter',
     nameKey: 'ENEMY_ORBITER_NAME',
@@ -117,6 +122,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'tank',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Tank',
     nameKey: 'ENEMY_TANK_NAME',
@@ -157,10 +163,12 @@ export const ENEMIES: EnemyConfig[] = [
     minFloor: 1,
     ai: 'DASHER',
     scoreValue: 20,
-    flying: false
+    flying: false,
+    voxelModelId: 'robot'
   },
   {
     id: 'wisp',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Ember Wisp',
     nameKey: 'ENEMY_WISP_NAME',
@@ -183,6 +191,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'turtle',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Spike Turtle',
     nameKey: 'ENEMY_TURTLE_NAME',
@@ -205,6 +214,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'slug',
+    voxelModelId: 'cat',
     type: EnemyType.CHASER,
     name: 'Ink Slug',
     nameKey: 'ENEMY_SLUG_NAME',
@@ -227,6 +237,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'beetle',
+    voxelModelId: 'robot',
     type: EnemyType.ORBITER,
     name: 'Crystal Beetle',
     nameKey: 'ENEMY_BEETLE_NAME',
@@ -249,6 +260,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'drone',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Shock Drone',
     nameKey: 'ENEMY_DRONE_NAME',
@@ -271,6 +283,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'sentry',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Frost Sentry',
     nameKey: 'ENEMY_SENTRY_NAME',
@@ -293,6 +306,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'burrower',
+    voxelModelId: 'dog',
     type: EnemyType.DASHER,
     name: 'Burrower',
     nameKey: 'ENEMY_BURROWER_NAME',
@@ -315,6 +329,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'blossom',
+    voxelModelId: 'cat',
     type: EnemyType.SHOOTER,
     name: 'Acid Blossom',
     nameKey: 'ENEMY_BLOSSOM_NAME',
@@ -337,6 +352,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'voidling',
+    voxelModelId: 'rabbit',
     type: EnemyType.CHASER,
     name: 'Voidling',
     nameKey: 'ENEMY_VOIDLING_NAME',
@@ -359,6 +375,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'shardling',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Shardling',
     nameKey: 'ENEMY_SHARDLING_NAME',
@@ -381,6 +398,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'lantern',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Lantern',
     nameKey: 'ENEMY_LANTERN_NAME',
@@ -403,6 +421,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'stalker',
+    voxelModelId: 'cat',
     type: EnemyType.CHASER,
     name: 'Stalker',
     nameKey: 'ENEMY_STALKER_NAME',
@@ -425,6 +444,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'toad',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Spore Toad',
     nameKey: 'ENEMY_TOAD_NAME',
@@ -447,6 +467,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'mimic',
+    voxelModelId: 'robot',
     type: EnemyType.DASHER,
     name: 'Mimic Cube',
     nameKey: 'ENEMY_MIMIC_NAME',
@@ -469,6 +490,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'charger',
+    voxelModelId: 'dog',
     type: EnemyType.DASHER,
     name: 'Horn Charger',
     nameKey: 'ENEMY_CHARGER_NAME',
@@ -491,6 +513,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'spire',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Spire',
     nameKey: 'ENEMY_SPIRE_NAME',
@@ -513,6 +536,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'glider',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Glider',
     nameKey: 'ENEMY_GLIDER_NAME',
@@ -535,6 +559,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'brute',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Brute',
     nameKey: 'ENEMY_BRUTE_NAME',
@@ -557,6 +582,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'seedling',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Seedling',
     nameKey: 'ENEMY_SEEDLING_NAME',
@@ -579,6 +605,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'ember_imp',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Ember Imp',
     nameKey: 'ENEMY_EMBER_IMP_NAME',
@@ -601,6 +628,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'flare_moth',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Flare Moth',
     nameKey: 'ENEMY_FLARE_MOTH_NAME',
@@ -623,6 +651,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'cinder_brute',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Cinder Brute',
     nameKey: 'ENEMY_CINDER_BRUTE_NAME',
@@ -645,6 +674,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'ash_hound',
+    voxelModelId: 'dog',
     type: EnemyType.CHASER,
     name: 'Ash Hound',
     nameKey: 'ENEMY_ASH_HOUND_NAME',
@@ -667,6 +697,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'pyro_gunner',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Pyro Gunner',
     nameKey: 'ENEMY_PYRO_GUNNER_NAME',
@@ -689,6 +720,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'magma_ram',
+    voxelModelId: 'dog',
     type: EnemyType.DASHER,
     name: 'Magma Ram',
     nameKey: 'ENEMY_MAGMA_RAM_NAME',
@@ -711,6 +743,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'prism_wisp',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Prism Wisp',
     nameKey: 'ENEMY_PRISM_WISP_NAME',
@@ -733,6 +766,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'lumen_spire',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Lumen Spire',
     nameKey: 'ENEMY_LUMEN_SPIRE_NAME',
@@ -755,6 +789,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'ion_hawk',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Ion Hawk',
     nameKey: 'ENEMY_ION_HAWK_NAME',
@@ -777,6 +812,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'ray_drone',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Ray Drone',
     nameKey: 'ENEMY_RAY_DRONE_NAME',
@@ -799,6 +835,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'mirror_slasher',
+    voxelModelId: 'cat',
     type: EnemyType.DASHER,
     name: 'Mirror Slasher',
     nameKey: 'ENEMY_MIRROR_SLASHER_NAME',
@@ -821,6 +858,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'beam_turtle',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Beam Turtle',
     nameKey: 'ENEMY_BEAM_TURTLE_NAME',
@@ -843,6 +881,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'bull_charger',
+    voxelModelId: 'dog',
     type: EnemyType.DASHER,
     name: 'Bull Charger',
     nameKey: 'ENEMY_BULL_CHARGER_NAME',
@@ -865,6 +904,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'ram_guard',
+    voxelModelId: 'dog',
     type: EnemyType.DASHER,
     name: 'Ram Guard',
     nameKey: 'ENEMY_RAM_GUARD_NAME',
@@ -887,6 +927,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'spike_boar',
+    voxelModelId: 'dog',
     type: EnemyType.CHASER,
     name: 'Spike Boar',
     nameKey: 'ENEMY_SPIKE_BOAR_NAME',
@@ -909,6 +950,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'thunder_stag',
+    voxelModelId: 'dog',
     type: EnemyType.DASHER,
     name: 'Thunder Stag',
     nameKey: 'ENEMY_THUNDER_STAG_NAME',
@@ -931,6 +973,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'shard_mite',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Shard Mite',
     nameKey: 'ENEMY_SHARD_MITE_NAME',
@@ -953,6 +996,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'glow_orb',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Glow Orb',
     nameKey: 'ENEMY_GLOW_ORB_NAME',
@@ -975,6 +1019,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'neon_sentry',
+    voxelModelId: 'robot',
     type: EnemyType.SHOOTER,
     name: 'Neon Sentry',
     nameKey: 'ENEMY_NEON_SENTRY_NAME',
@@ -997,6 +1042,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'halo_serpent',
+    voxelModelId: 'cat',
     type: EnemyType.ORBITER,
     name: 'Halo Serpent',
     nameKey: 'ENEMY_HALO_SERPENT_NAME',
@@ -1019,6 +1065,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'emberling',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Emberling',
     nameKey: 'ENEMY_EMBERLING_NAME',
@@ -1041,6 +1088,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'frost_fang',
+    voxelModelId: 'dog',
     type: EnemyType.CHASER,
     name: 'Frost Fang',
     nameKey: 'ENEMY_FROST_FANG_NAME',
@@ -1063,6 +1111,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'vine_mauler',
+    voxelModelId: 'cat',
     type: EnemyType.TANK,
     name: 'Vine Mauler',
     nameKey: 'ENEMY_VINE_MAULER_NAME',
@@ -1085,6 +1134,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'stone_warden',
+    voxelModelId: 'robot',
     type: EnemyType.TANK,
     name: 'Stone Warden',
     nameKey: 'ENEMY_STONE_WARDEN_NAME',
@@ -1107,6 +1157,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'galeskipper',
+    voxelModelId: 'rabbit',
     type: EnemyType.ORBITER,
     name: 'Galeskipper',
     nameKey: 'ENEMY_GALE_SKIPPER_NAME',
@@ -1129,6 +1180,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'gloom_stalker',
+    voxelModelId: 'cat',
     type: EnemyType.CHASER,
     name: 'Gloom Stalker',
     nameKey: 'ENEMY_GLOOM_STALKER_NAME',
@@ -1151,6 +1203,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'starling',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Starling',
     nameKey: 'ENEMY_STARLING_NAME',
@@ -1173,6 +1226,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'dusk_reaver',
+    voxelModelId: 'cat',
     type: EnemyType.DASHER,
     name: 'Dusk Reaver',
     nameKey: 'ENEMY_DUSK_REAVER_NAME',
@@ -1195,6 +1249,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'plague_bloom',
+    voxelModelId: 'cat',
     type: EnemyType.SHOOTER,
     name: 'Plague Bloom',
     nameKey: 'ENEMY_PLAGUE_BLOOM_NAME',
@@ -1217,6 +1272,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'void_pulse',
+    voxelModelId: 'rabbit',
     type: EnemyType.SHOOTER,
     name: 'Void Pulse',
     nameKey: 'ENEMY_VOID_PULSE_NAME',
@@ -1242,6 +1298,7 @@ export const ENEMIES: EnemyConfig[] = [
 export const BOSSES: EnemyConfig[] = [
   {
     id: 'boss_skull',
+    voxelModelId: 'rabbit',
     type: EnemyType.BOSS,
     name: 'Skull King',
     nameKey: 'BOSS_SKULL_NAME',
@@ -1264,6 +1321,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_wyrm',
+    voxelModelId: 'cat',
     type: EnemyType.BOSS,
     name: 'Wyrm Prince',
     nameKey: 'BOSS_WYRM_NAME',
@@ -1286,6 +1344,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_monk',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Iron Monk',
     nameKey: 'BOSS_MONK_NAME',
@@ -1308,6 +1367,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_reaper',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Guillotine Reaper',
     nameKey: 'BOSS_REAPER_NAME',
@@ -1330,6 +1390,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_nebula',
+    voxelModelId: 'rabbit',
     type: EnemyType.BOSS,
     name: 'Nebula Maw',
     nameKey: 'BOSS_NEBULA_NAME',
@@ -1352,6 +1413,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_obelisk',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Echo Obelisk',
     nameKey: 'BOSS_OBELISK_NAME',
@@ -1374,6 +1436,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_cinder',
+    voxelModelId: 'cat',
     type: EnemyType.BOSS,
     name: 'Cinder Maw',
     nameKey: 'BOSS_FLAME_CINDER_NAME',
@@ -1396,6 +1459,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_pyre',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Pyre Matron',
     nameKey: 'BOSS_FLAME_PYRE_NAME',
@@ -1418,6 +1482,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_ember',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Ember Atlas',
     nameKey: 'BOSS_FLAME_EMBER_NAME',
@@ -1440,6 +1505,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_scorch',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Scorch Regent',
     nameKey: 'BOSS_FLAME_SCORCH_NAME',
@@ -1462,6 +1528,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_lava',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Lava Bishop',
     nameKey: 'BOSS_FLAME_LAVA_NAME',
@@ -1484,6 +1551,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_ash',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Ash Tyrant',
     nameKey: 'BOSS_FLAME_ASH_NAME',
@@ -1506,6 +1574,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_forge',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Forge Colossus',
     nameKey: 'BOSS_FLAME_FORGE_NAME',
@@ -1528,6 +1597,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_bloom',
+    voxelModelId: 'cat',
     type: EnemyType.BOSS,
     name: 'Blaze Bloom',
     nameKey: 'BOSS_FLAME_BLOOM_NAME',
@@ -1550,6 +1620,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_prism',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Prism Warden',
     nameKey: 'BOSS_RAY_PRISM_NAME',
@@ -1572,6 +1643,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_lumen',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Lumen Sovereign',
     nameKey: 'BOSS_RAY_LUMEN_NAME',
@@ -1594,6 +1666,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_helios',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Helios Archon',
     nameKey: 'BOSS_RAY_HELIOS_NAME',
@@ -1616,6 +1689,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_ion',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Ion Bishop',
     nameKey: 'BOSS_RAY_ION_NAME',
@@ -1638,6 +1712,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_glaive',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Glaive Nexus',
     nameKey: 'BOSS_RAY_GLAIVE_NAME',
@@ -1660,6 +1735,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_mirror',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Mirror Crown',
     nameKey: 'BOSS_RAY_MIRROR_NAME',
@@ -1682,6 +1758,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_bull',
+    voxelModelId: 'dog',
     type: EnemyType.BOSS,
     name: 'Iron Bull',
     nameKey: 'BOSS_CHARGE_BULL_NAME',
@@ -1704,6 +1781,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_ram',
+    voxelModelId: 'dog',
     type: EnemyType.BOSS,
     name: 'Stone Ram',
     nameKey: 'BOSS_CHARGE_RAM_NAME',
@@ -1726,6 +1804,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_drill',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Drill Leviathan',
     nameKey: 'BOSS_CHARGE_DRILL_NAME',
@@ -1748,6 +1827,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_stampede',
+    voxelModelId: 'dog',
     type: EnemyType.BOSS,
     name: 'Stampede King',
     nameKey: 'BOSS_CHARGE_STAMPEDE_NAME',
@@ -1770,6 +1850,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_vanguard',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Vanguard Pike',
     nameKey: 'BOSS_CHARGE_VANGUARD_NAME',
@@ -1792,6 +1873,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_meteor',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Meteor Charger',
     nameKey: 'BOSS_CHARGE_METEOR_NAME',
@@ -1814,6 +1896,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_oracle',
+    voxelModelId: 'rabbit',
     type: EnemyType.BOSS,
     name: 'Oracle Star',
     nameKey: 'BOSS_GLOW_ORACLE_NAME',
@@ -1836,6 +1919,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_pulse',
+    voxelModelId: 'rabbit',
     type: EnemyType.BOSS,
     name: 'Pulse Choir',
     nameKey: 'BOSS_GLOW_PULSE_NAME',
@@ -1858,6 +1942,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_comet',
+    voxelModelId: 'rabbit',
     type: EnemyType.BOSS,
     name: 'Comet Herald',
     nameKey: 'BOSS_GLOW_COMET_NAME',
@@ -1880,6 +1965,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_glimmer',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Glimmer Saint',
     nameKey: 'BOSS_GLOW_GLIMMER_NAME',
@@ -1902,6 +1988,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_neon',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Neon Warden',
     nameKey: 'BOSS_GLOW_NEON_NAME',
@@ -1924,6 +2011,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_shard',
+    voxelModelId: 'rabbit',
     type: EnemyType.BOSS,
     name: 'Shardstorm',
     nameKey: 'BOSS_CHAOS_SHARD_NAME',
@@ -1946,6 +2034,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_wild',
+    voxelModelId: 'dog',
     type: EnemyType.BOSS,
     name: 'Wild Halo',
     nameKey: 'BOSS_CHAOS_WILD_NAME',
@@ -1968,6 +2057,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_crypt',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Crypt Echo',
     nameKey: 'BOSS_CHAOS_CRYPT_NAME',
@@ -1990,6 +2080,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_flux',
+    voxelModelId: 'cat',
     type: EnemyType.BOSS,
     name: 'Flux Leviathan',
     nameKey: 'BOSS_CHAOS_FLUX_NAME',
@@ -2012,6 +2103,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_mirror',
+    voxelModelId: 'robot',
     type: EnemyType.BOSS,
     name: 'Mirror Wyrd',
     nameKey: 'BOSS_CHAOS_MIRROR_NAME',
