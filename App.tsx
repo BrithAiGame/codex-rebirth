@@ -161,12 +161,31 @@ const formatKey = (code: string) => {
 };
 
 // Camera Control
-const CameraRig = () => {
+const CameraRig: React.FC<{ engine?: GameEngine }> = ({ engine }) => {
     const { camera, size } = useThree();
     useFrame(() => {
         const targetWidth = 18;
         camera.zoom = size.width / targetWidth;
         camera.updateProjectionMatrix();
+
+        if (engine) {
+            const TILE_SIZE = CONSTANTS.TILE_SIZE;
+            const cx = engine.player.x + engine.player.w / 2;
+            const cy = engine.player.y + engine.player.h / 2;
+            const x = (cx / TILE_SIZE) - (CONSTANTS.CANVAS_WIDTH / TILE_SIZE / 2);
+            const z = (cy / TILE_SIZE) - (CONSTANTS.CANVAS_HEIGHT / TILE_SIZE / 2);
+
+            // Interpolate camera position
+            const targetX = x;
+            const targetZ = z + 30;
+
+            camera.position.x += (targetX - camera.position.x) * 0.1;
+            camera.position.z += (targetZ - camera.position.z) * 0.1;
+            // Y is constant 40
+            camera.position.y = 40;
+
+            camera.lookAt(camera.position.x, 0, camera.position.z - 30);
+        }
     });
     return null;
 };
@@ -1929,18 +1948,18 @@ export default function App() {
     const isInGame = status === GameStatus.PLAYING || status === GameStatus.PAUSED;
 
     const getBtnClass = (index: number) => `px-8 py-3 mb-2 md:mb-4 font-bold text-xl border-4 transition-all duration-75 transform text-center w-64 md:w-80 ${menuSelection === index
-            ? 'bg-white text-black border-white scale-105'
-            : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
+        ? 'bg-white text-black border-white scale-105'
+        : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
         }`;
 
     const onlineMenuSelection = menuSelection;
     const onlineBtnClass = (index: number) => `px-8 py-3 mb-2 md:mb-4 font-bold text-xl border-4 transition-all duration-75 transform text-center w-64 md:w-80 ${onlineMenuSelection === index
-            ? 'bg-white text-black border-white scale-105'
-            : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
+        ? 'bg-white text-black border-white scale-105'
+        : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
         }`;
     const codexBtnClass = (index: number) => `px-6 py-3 mb-2 font-bold text-lg border-4 transition-all duration-75 transform text-center w-64 md:w-80 ${codexSelection === index
-            ? 'bg-white text-black border-white scale-105'
-            : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
+        ? 'bg-white text-black border-white scale-105'
+        : 'bg-black/60 text-gray-400 border-gray-700 hover:border-gray-500'
         }`;
 
     const joinRoom = () => {
@@ -2103,7 +2122,7 @@ export default function App() {
                                     camera.lookAt(0, 0, 0);
                                 }}
                             >
-                                <CameraRig />
+                                <CameraRig engine={engineRef.current} />
                                 {settings.showFPS && <Stats className="fps-stats" />}
                                 {engineRef.current && (
                                     <>
