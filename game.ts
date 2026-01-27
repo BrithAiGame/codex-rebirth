@@ -198,6 +198,12 @@ export class GameEngine {
         return this.difficulty === 'HARD' ? 3 : 1;
     }
 
+    getRoomAt(gx: number, gy: number): Room | undefined {
+        const rx = Math.floor(gx / CONSTANTS.CANVAS_WIDTH);
+        const ry = Math.floor(gy / CONSTANTS.CANVAS_HEIGHT);
+        return this.dungeon.find(r => r.x === rx && r.y === ry);
+    }
+
     createPlayer(characterId: string): PlayerEntity {
         // Find character config
         const config = CHARACTERS.find(c => c.id === characterId) || CHARACTERS[0];
@@ -1205,12 +1211,19 @@ export class GameEngine {
                 }
                 if (e.type === EntityType.ENEMY && (e as EnemyEntity).enemyType === EnemyType.BOSS) {
                     const b = e as EnemyEntity;
-                    const conf = BOSSES.find(x => x.id === b.bossId) || BOSSES[0];
-                    bossData = {
-                        name: conf ? conf.name : 'BOSS',
-                        hp: b.hp,
-                        maxHp: b.maxHp
-                    };
+
+                    // Boss UI Logic: Only show if player is in same room as boss
+                    const bRoom = this.getRoomAt(b.x, b.y);
+                    const pRoom = this.getRoomAt(this.player.x, this.player.y);
+
+                    if (bRoom && pRoom && bRoom === pRoom) {
+                        const conf = BOSSES.find(x => x.id === b.bossId) || BOSSES[0];
+                        bossData = {
+                            name: conf ? conf.name : 'BOSS',
+                            hp: b.hp,
+                            maxHp: b.maxHp
+                        };
+                    }
                 }
             }
         }
@@ -1812,6 +1825,17 @@ export class GameEngine {
         const target = this.getTargetPlayer(e);
         const distToPlayer = distance(e, target);
         const speed = e.stats.speed;
+
+        // Aggro Logic: Check if player is in the same room
+        const enemyRoom = this.getRoomAt(e.x + e.w / 2, e.y + e.h / 2);
+        const playerRoom = this.getRoomAt(target.x + target.w / 2, target.y + target.h / 2);
+
+        // If either is undefined, or they are different, pause enemy AI
+        // Exception: If we decide to keep simulating distant enemies, we remove this.
+        // But user requested: "won't attack". Freezing them is the safest way to ensure they don't attack or wander out.
+        if (!enemyRoom || !playerRoom || enemyRoom !== playerRoom) {
+            return;
+        }
 
         if (e.enemyType === EnemyType.BOSS) {
             this.updateBoss(e, distToPlayer, target);
@@ -2418,17 +2442,14 @@ export class GameEngine {
         const startY = Math.floor(ent.y / ts);
         const endY = Math.floor((ent.y + ent.h - 0.01) / ts);
 
-        // Helper to find room at global grid coordinates
-        const getRoomAt = (gx: number, gy: number) => {
-            const rx = Math.floor(gx / CONSTANTS.ROOM_WIDTH);
-            const ry = Math.floor(gy / CONSTANTS.ROOM_HEIGHT);
-            return this.dungeon.find(r => r.x === rx && r.y === ry);
-        };
+
+        const getRoomAt = this.getRoomAt.bind(this);
 
         for (let y = startY; y <= endY; y++) {
             for (let x = startX; x <= endX; x++) {
                 // Find which room this tile belongs to
-                const room = getRoomAt(x, y);
+                // getRoomAt expects PIXEL GLOBAL COORDINATES, so we convert back
+                const room = getRoomAt(x * CONSTANTS.TILE_SIZE, y * CONSTANTS.TILE_SIZE);
 
                 // If no room exists at these coordinates, it's void space (solid)
                 if (!room) return true;
