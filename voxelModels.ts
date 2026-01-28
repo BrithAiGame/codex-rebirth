@@ -33,6 +33,10 @@ import boss5Data from './assets/models/boss/5.json';
 import boss6Data from './assets/models/boss/6.json';
 import boss7Data from './assets/models/boss/7.json';
 import boss8Data from './assets/models/boss/8.json';
+import floor1Data from './assets/models/floor/floor_tile_1_voxel.json';
+import floor2Data from './assets/models/floor/floor_tile_2_voxel.json';
+import floor3Data from './assets/models/floor/floor_tile_3_voxel.json';
+import floor4Data from './assets/models/floor/floor_tile_4_voxel.json';
 
 import { VoxelData } from './types';
 
@@ -80,5 +84,9 @@ export const VOXEL_MODELS: Record<string, VoxelData[]> = {
     'boss_model_5': normalize(boss5Data),
     'boss_model_6': normalize(boss6Data),
     'boss_model_7': normalize(boss7Data),
-    'boss_model_8': normalize(boss8Data)
+    'boss_model_8': normalize(boss8Data),
+    'floor_1': normalize(floor1Data),
+    'floor_2': normalize(floor2Data),
+    'floor_3': normalize(floor3Data),
+    'floor_4': normalize(floor4Data)
 };

@@ -946,12 +946,24 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
             const key = `${r}-${c}`;
 
             // Floor
-            floorMeshes.push(
-                <mesh key={`f-${key}`} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-                    <planeGeometry args={[1, 1]} />
-                    <meshStandardMaterial color="#ffffff" />
-                </mesh>
-            );
+            if (room.floorModelId && VOXEL_MODELS[room.floorModelId]) {
+                floorMeshes.push(
+                    <group key={`f-${key}`} position={[x, 0, z]}>
+                        <FreeVoxelMesh
+                            voxelData={VOXEL_MODELS[room.floorModelId]}
+                            scaleFactor={0.8}
+                            flash={false}
+                        />
+                    </group>
+                );
+            } else {
+                floorMeshes.push(
+                    <mesh key={`f-${key}`} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+                        <planeGeometry args={[1, 1]} />
+                        <meshStandardMaterial color="#ffffff" />
+                    </mesh>
+                );
+            }
 
             if (tile === 1) { // Wall
                 wallMeshes.push(
