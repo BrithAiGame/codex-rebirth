@@ -25,6 +25,14 @@ import playerGundam2Data from './assets/models/player/gundam_2_voxel.json';
 import playerGundam3Data from './assets/models/player/gundam_3_voxel.json';
 import playerArmor1Data from './assets/models/player/plate_armor_1_voxel.json';
 import playerArmor2Data from './assets/models/player/plate_armor_2_voxel.json';
+import boss1Data from './assets/models/boss/1.json';
+import boss2Data from './assets/models/boss/2.json';
+import boss3Data from './assets/models/boss/3.json';
+import boss4Data from './assets/models/boss/4.json';
+import boss5Data from './assets/models/boss/5.json';
+import boss6Data from './assets/models/boss/6.json';
+import boss7Data from './assets/models/boss/7.json';
+import boss8Data from './assets/models/boss/8.json';
 
 import { VoxelData } from './types';
 
@@ -64,5 +72,13 @@ export const VOXEL_MODELS: Record<string, VoxelData[]> = {
     'player_gundam_2': normalize(playerGundam2Data),
     'player_gundam_3': normalize(playerGundam3Data),
     'player_armor_1': normalize(playerArmor1Data),
-    'player_armor_2': normalize(playerArmor2Data)
+    'player_armor_2': normalize(playerArmor2Data),
+    'boss_model_1': normalize(boss1Data),
+    'boss_model_2': normalize(boss2Data),
+    'boss_model_3': normalize(boss3Data),
+    'boss_model_4': normalize(boss4Data),
+    'boss_model_5': normalize(boss5Data),
+    'boss_model_6': normalize(boss6Data),
+    'boss_model_7': normalize(boss7Data),
+    'boss_model_8': normalize(boss8Data)
 };

@@ -1298,7 +1298,7 @@ export const ENEMIES: EnemyConfig[] = [
 export const BOSSES: EnemyConfig[] = [
   {
     id: 'boss_skull',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'boss_model_1',
     type: EnemyType.BOSS,
     name: 'Skull King',
     nameKey: 'BOSS_SKULL_NAME',
@@ -1321,7 +1321,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_wyrm',
-    voxelModelId: 'cat',
+    voxelModelId: 'boss_model_1',
     type: EnemyType.BOSS,
     name: 'Wyrm Prince',
     nameKey: 'BOSS_WYRM_NAME',
@@ -1344,7 +1344,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_monk',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_1',
     type: EnemyType.BOSS,
     name: 'Iron Monk',
     nameKey: 'BOSS_MONK_NAME',
@@ -1367,7 +1367,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_reaper',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_2',
     type: EnemyType.BOSS,
     name: 'Guillotine Reaper',
     nameKey: 'BOSS_REAPER_NAME',
@@ -1390,7 +1390,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_nebula',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'boss_model_2',
     type: EnemyType.BOSS,
     name: 'Nebula Maw',
     nameKey: 'BOSS_NEBULA_NAME',
@@ -1413,7 +1413,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_obelisk',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_2',
     type: EnemyType.BOSS,
     name: 'Echo Obelisk',
     nameKey: 'BOSS_OBELISK_NAME',
@@ -1436,7 +1436,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_cinder',
-    voxelModelId: 'cat',
+    voxelModelId: 'boss_model_3',
     type: EnemyType.BOSS,
     name: 'Cinder Maw',
     nameKey: 'BOSS_FLAME_CINDER_NAME',
@@ -1459,7 +1459,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_pyre',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_3',
     type: EnemyType.BOSS,
     name: 'Pyre Matron',
     nameKey: 'BOSS_FLAME_PYRE_NAME',
@@ -1482,7 +1482,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_ember',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_3',
     type: EnemyType.BOSS,
     name: 'Ember Atlas',
     nameKey: 'BOSS_FLAME_EMBER_NAME',
@@ -1505,7 +1505,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_scorch',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_4',
     type: EnemyType.BOSS,
     name: 'Scorch Regent',
     nameKey: 'BOSS_FLAME_SCORCH_NAME',
@@ -1528,7 +1528,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_lava',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_4',
     type: EnemyType.BOSS,
     name: 'Lava Bishop',
     nameKey: 'BOSS_FLAME_LAVA_NAME',
@@ -1551,7 +1551,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_ash',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_4',
     type: EnemyType.BOSS,
     name: 'Ash Tyrant',
     nameKey: 'BOSS_FLAME_ASH_NAME',
@@ -1574,7 +1574,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_forge',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_5',
     type: EnemyType.BOSS,
     name: 'Forge Colossus',
     nameKey: 'BOSS_FLAME_FORGE_NAME',
@@ -1597,7 +1597,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_flame_bloom',
-    voxelModelId: 'cat',
+    voxelModelId: 'boss_model_5',
     type: EnemyType.BOSS,
     name: 'Blaze Bloom',
     nameKey: 'BOSS_FLAME_BLOOM_NAME',
@@ -1620,7 +1620,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_prism',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Prism Warden',
     nameKey: 'BOSS_RAY_PRISM_NAME',
@@ -1643,7 +1643,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_lumen',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Lumen Sovereign',
     nameKey: 'BOSS_RAY_LUMEN_NAME',
@@ -1666,7 +1666,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_helios',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Helios Archon',
     nameKey: 'BOSS_RAY_HELIOS_NAME',
@@ -1689,7 +1689,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_ion',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_7',
     type: EnemyType.BOSS,
     name: 'Ion Bishop',
     nameKey: 'BOSS_RAY_ION_NAME',
@@ -1712,7 +1712,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_glaive',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_7',
     type: EnemyType.BOSS,
     name: 'Glaive Nexus',
     nameKey: 'BOSS_RAY_GLAIVE_NAME',
@@ -1735,7 +1735,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_ray_mirror',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_7',
     type: EnemyType.BOSS,
     name: 'Mirror Crown',
     nameKey: 'BOSS_RAY_MIRROR_NAME',
@@ -1758,7 +1758,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_bull',
-    voxelModelId: 'dog',
+    voxelModelId: 'boss_model_8',
     type: EnemyType.BOSS,
     name: 'Iron Bull',
     nameKey: 'BOSS_CHARGE_BULL_NAME',
@@ -1781,7 +1781,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_ram',
-    voxelModelId: 'dog',
+    voxelModelId: 'boss_model_8',
     type: EnemyType.BOSS,
     name: 'Stone Ram',
     nameKey: 'BOSS_CHARGE_RAM_NAME',
@@ -1804,7 +1804,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_drill',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_5',
     type: EnemyType.BOSS,
     name: 'Drill Leviathan',
     nameKey: 'BOSS_CHARGE_DRILL_NAME',
@@ -1827,7 +1827,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_stampede',
-    voxelModelId: 'dog',
+    voxelModelId: 'boss_model_5',
     type: EnemyType.BOSS,
     name: 'Stampede King',
     nameKey: 'BOSS_CHARGE_STAMPEDE_NAME',
@@ -1850,7 +1850,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_vanguard',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_5',
     type: EnemyType.BOSS,
     name: 'Vanguard Pike',
     nameKey: 'BOSS_CHARGE_VANGUARD_NAME',
@@ -1873,7 +1873,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_charge_meteor',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_5',
     type: EnemyType.BOSS,
     name: 'Meteor Charger',
     nameKey: 'BOSS_CHARGE_METEOR_NAME',
@@ -1896,7 +1896,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_oracle',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Oracle Star',
     nameKey: 'BOSS_GLOW_ORACLE_NAME',
@@ -1919,7 +1919,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_pulse',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Pulse Choir',
     nameKey: 'BOSS_GLOW_PULSE_NAME',
@@ -1942,7 +1942,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_comet',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Comet Herald',
     nameKey: 'BOSS_GLOW_COMET_NAME',
@@ -1965,7 +1965,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_glimmer',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_6',
     type: EnemyType.BOSS,
     name: 'Glimmer Saint',
     nameKey: 'BOSS_GLOW_GLIMMER_NAME',
@@ -1988,7 +1988,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_glow_neon',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_7',
     type: EnemyType.BOSS,
     name: 'Neon Warden',
     nameKey: 'BOSS_GLOW_NEON_NAME',
@@ -2011,7 +2011,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_shard',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'boss_model_7',
     type: EnemyType.BOSS,
     name: 'Shardstorm',
     nameKey: 'BOSS_CHAOS_SHARD_NAME',
@@ -2034,7 +2034,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_wild',
-    voxelModelId: 'dog',
+    voxelModelId: 'boss_model_8',
     type: EnemyType.BOSS,
     name: 'Wild Halo',
     nameKey: 'BOSS_CHAOS_WILD_NAME',
@@ -2057,7 +2057,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_crypt',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_8',
     type: EnemyType.BOSS,
     name: 'Crypt Echo',
     nameKey: 'BOSS_CHAOS_CRYPT_NAME',
@@ -2080,7 +2080,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_flux',
-    voxelModelId: 'cat',
+    voxelModelId: 'boss_model_8',
     type: EnemyType.BOSS,
     name: 'Flux Leviathan',
     nameKey: 'BOSS_CHAOS_FLUX_NAME',
@@ -2103,7 +2103,7 @@ export const BOSSES: EnemyConfig[] = [
   },
   {
     id: 'boss_chaos_mirror',
-    voxelModelId: 'robot',
+    voxelModelId: 'boss_model_8',
     type: EnemyType.BOSS,
     name: 'Mirror Wyrd',
     nameKey: 'BOSS_CHAOS_MIRROR_NAME',
