@@ -8,6 +8,7 @@ export interface CharacterConfig {
   descKey: string;
   sprite: string;
   color: string;
+  voxelModelId?: string;
   baseStats: Stats;
 }
 
@@ -18,6 +19,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_ALPHA_DESC',
     sprite: 'PLAYER',
     color: CONSTANTS.PALETTE.PLAYER_MAIN,
+    voxelModelId: 'player_robot_1',
     baseStats: {
       hp: 6, // 3 Hearts
       maxHp: 6,
@@ -47,6 +49,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_TITAN_DESC',
     sprite: 'PLAYER_TANK',
     color: '#15803d', // Green
+    voxelModelId: 'player_armor_1',
     baseStats: {
       hp: 10, // 5 Hearts
       maxHp: 10,
@@ -76,6 +79,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_STRIDER_DESC',
     sprite: 'PLAYER_ROGUE',
     color: '#eab308', // Yellow
+    voxelModelId: 'player_gundam_1',
     baseStats: {
       hp: 4, // 2 Hearts
       maxHp: 4,
@@ -105,6 +109,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_BLASTER_DESC',
     sprite: 'PLAYER_MAGE',
     color: '#a855f7', // Purple
+    voxelModelId: 'player_robot_2',
     baseStats: {
       hp: 6,
       maxHp: 6,
@@ -134,6 +139,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_SNIPER_DESC',
     sprite: 'PLAYER_SNIPER', // Updated
     color: '#3b82f6', // Blue
+    voxelModelId: 'player_gundam_2',
     baseStats: {
       hp: 4,
       maxHp: 4,
@@ -163,6 +169,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_SWARM_DESC',
     sprite: 'PLAYER_SWARM', // Updated
     color: '#ef4444', // Red
+    voxelModelId: 'player_robot_3',
     baseStats: {
       hp: 6,
       maxHp: 6,
@@ -192,6 +199,7 @@ export const CHARACTERS: CharacterConfig[] = [
     descKey: 'CHAR_VOID_DESC',
     sprite: 'PLAYER_VOID', // Updated
     color: '#171717', // Black/Dark
+    voxelModelId: 'player_gundam_3',
     baseStats: {
       hp: 2, // 1 Heart (Glass Cannon)
       maxHp: 2,

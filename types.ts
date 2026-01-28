@@ -251,6 +251,7 @@ export interface VoxelData {
 }
 
 export interface PlayerEntity extends Entity {
+  voxelModelId?: string;
   stats: Stats;
   cooldown: number;
   invincibleTimer: number;

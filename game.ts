@@ -227,7 +227,8 @@ export class GameEngine {
             keys: 1,
             bombs: 1,
             coins: 0,
-            visualZ: 0
+            visualZ: 0,
+            voxelModelId: config.voxelModelId
         };
     }
 

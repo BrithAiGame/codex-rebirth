@@ -643,6 +643,28 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
         );
     }
 
+    // [MOVED] Check for Voxel Model (JSON Imported)
+    // This priority ensures Players/Enemies use the 3D model if assigned.
+    const en = entity as EnemyEntity;
+    const lookupId = en.bossId || en.enemyId;
+    const enemyConfig = lookupId ? (ENEMIES.find(e => e.id === lookupId) || BOSSES.find(e => e.id === lookupId)) : undefined;
+    const voxelModelId = (entity as any).voxelModelId || enemyConfig?.voxelModelId;
+
+    if (voxelModelId && VOXEL_MODELS[voxelModelId]) {
+        const isFlash = (entity.flashTimer && entity.flashTimer > 0) ||
+            (entity.type === EntityType.PLAYER && (entity as PlayerEntity).invincibleTimer > 0 && Math.floor((entity as PlayerEntity).invincibleTimer / 4) % 2 === 0);
+
+        return (
+            <group ref={groupRef}>
+                <FreeVoxelMesh
+                    voxelData={VOXEL_MODELS[voxelModelId]}
+                    scaleFactor={width}
+                    flash={!!isFlash}
+                />
+            </group>
+        );
+    }
+
     if (entity.type === EntityType.SKULL) {
         const skull = entity as SkullEntity;
         return (
@@ -684,24 +706,7 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
         );
     }
 
-    // [NEW] Check for Voxel Model (JSON Imported)
-    // [NEW] Check for Voxel Model (JSON Imported)
-    const en = entity as EnemyEntity;
-    const lookupId = en.bossId || en.enemyId;
-    const enemyConfig = lookupId ? (ENEMIES.find(e => e.id === lookupId) || BOSSES.find(e => e.id === lookupId)) : undefined;
-    const voxelModelId = enemyConfig?.voxelModelId;
 
-    if (voxelModelId && VOXEL_MODELS[voxelModelId]) {
-        return (
-            <group ref={groupRef}>
-                <FreeVoxelMesh
-                    voxelData={VOXEL_MODELS[voxelModelId]}
-                    scaleFactor={width}
-                    flash={!!isFlash}
-                />
-            </group>
-        );
-    }
 
     if (entity.type === EntityType.ITEM) {
         const item = entity as ItemEntity;
