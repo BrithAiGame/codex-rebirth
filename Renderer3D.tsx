@@ -951,7 +951,7 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
                     <group key={`f-${key}`} position={[x, 0, z]}>
                         <FreeVoxelMesh
                             voxelData={VOXEL_MODELS[room.floorModelId]}
-                            scaleFactor={0.8}
+                            scaleFactor={0.9}
                             flash={false}
                         />
                     </group>
@@ -984,12 +984,23 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
                 // Pass x, z directly as they are in local room coords (-7 to 7)
                 wallMeshes.push(createHiddenHole(x, z, rotY, key));
             } else if (tile === 2) { // Rock
-                wallMeshes.push(
-                    <mesh key={`r-${key}`} position={[x, 0.5, z]} castShadow receiveShadow>
-                        <boxGeometry args={[1, 1, 1]} />
-                        <meshStandardMaterial color="#ffffff" />
-                    </mesh>
-                );
+                if (room.blockModelId && VOXEL_MODELS[room.blockModelId]) {
+                    wallMeshes.push(
+                        <group key={`r-${key}`} position={[x, 0, z]}>
+                            <FreeVoxelMesh
+                                voxelData={VOXEL_MODELS[room.blockModelId]}
+                                scaleFactor={1}
+                            />
+                        </group>
+                    );
+                } else {
+                    wallMeshes.push(
+                        <mesh key={`r-${key}`} position={[x, 0.5, z]} castShadow receiveShadow>
+                            <boxGeometry args={[1, 1, 1]} />
+                            <meshStandardMaterial color="#ffffff" />
+                        </mesh>
+                    );
+                }
             }
         });
     });

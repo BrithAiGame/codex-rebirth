@@ -346,6 +346,7 @@ export interface Room {
   savedEntities?: Entity[]; // Persist items, pedestals, trapdoors
   preSpawnEntities?: Entity[];
   floorModelId?: string;
+  blockModelId?: string;
 }
 
 export interface GameState {

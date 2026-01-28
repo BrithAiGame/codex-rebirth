@@ -37,6 +37,9 @@ import floor1Data from './assets/models/floor/floor_tile_1_voxel.json';
 import floor2Data from './assets/models/floor/floor_tile_2_voxel.json';
 import floor3Data from './assets/models/floor/floor_tile_3_voxel.json';
 import floor4Data from './assets/models/floor/floor_tile_4_voxel.json';
+import block1Data from './assets/models/blocks/block_1_voxel.json';
+import block2Data from './assets/models/blocks/block_2_voxel.json';
+import block3Data from './assets/models/blocks/block_3_voxel.json';
 
 import { VoxelData } from './types';
 
@@ -88,5 +91,8 @@ export const VOXEL_MODELS: Record<string, VoxelData[]> = {
     'floor_1': normalize(floor1Data),
     'floor_2': normalize(floor2Data),
     'floor_3': normalize(floor3Data),
-    'floor_4': normalize(floor4Data)
+    'floor_4': normalize(floor4Data),
+    'block_1': normalize(block1Data),
+    'block_2': normalize(block2Data),
+    'block_3': normalize(block3Data)
 };

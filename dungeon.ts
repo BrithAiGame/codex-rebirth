@@ -297,6 +297,7 @@ export const generateDungeon = (floorLevel: number, seed: number, targetRoomCoun
       seed: rng.next() * 1000000, // Unique seed for this room
       themeId,
       floorModelId: `floor_${Math.floor(rng.next() * 4) + 1}`,
+      blockModelId: `block_${Math.floor(rng.next() * 3) + 1}`,
       preSpawnEntities: []
     });
   });
