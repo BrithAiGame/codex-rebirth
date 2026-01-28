@@ -563,7 +563,7 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
                 const vx = entity.velocity.x;
                 const vy = entity.velocity.y;
                 if (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
-                    const targetRot = Math.atan2(-vy, vx);
+                    const targetRot = Math.atan2(-vy, vx) + Math.PI / 2;
                     let diff = targetRot - rotationRef.current;
                     while (diff > Math.PI) diff -= Math.PI * 2;
                     while (diff < -Math.PI) diff += Math.PI * 2;
