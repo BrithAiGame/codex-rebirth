@@ -1104,25 +1104,25 @@ export class GameEngine {
                     room.layout[y][x] = value;
                 };
                 if (dir === Direction.UP) {
-                    mark(cx, 0, 0);
+                    mark(cx, 0, 4); // 4 = Broken Wall/Door
                     mark(cx - 1, 0, 0);
                     mark(cx + 1, 0, 0);
                     mark(cx, 1, 0);
                     mark(cx - 1, 1, 0);
                 } else if (dir === Direction.DOWN) {
-                    mark(cx, h - 1, 0);
+                    mark(cx, h - 1, 4);
                     mark(cx - 1, h - 1, 0);
                     mark(cx + 1, h - 1, 0);
                     mark(cx, h - 2, 0);
                     mark(cx + 1, h - 2, 0);
                 } else if (dir === Direction.LEFT) {
-                    mark(0, cy, 0);
+                    mark(0, cy, 4);
                     mark(0, cy - 1, 0);
                     mark(0, cy + 1, 0);
                     mark(1, cy, 0);
                     mark(1, cy - 1, 0);
                 } else if (dir === Direction.RIGHT) {
-                    mark(w - 1, cy, 0);
+                    mark(w - 1, cy, 4);
                     mark(w - 1, cy - 1, 0);
                     mark(w - 1, cy + 1, 0);
                     mark(w - 2, cy, 0);

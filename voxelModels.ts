@@ -1,8 +1,8 @@
 
-import rabbitData from './assets/models/rabbit.json';
-import catData from './assets/models/cat.json';
-import dogData from './assets/models/dog.json';
-import robotData from './assets/models/robot.json';
+import rabbitData from './assets/models/enemy/rabbit.json';
+import catData from './assets/models/enemy/cat.json';
+import dogData from './assets/models/enemy/dog.json';
+import robotData from './assets/models/enemy/robot.json';
 import { VoxelData } from './types';
 
 // Helper to normalize data (some exports use 'c', some use 'color')

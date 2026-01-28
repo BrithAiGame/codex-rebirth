@@ -955,6 +955,17 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
                         <meshStandardMaterial color="#ffffff" />
                     </mesh>
                 );
+            }
+
+            if (tile === 4) { // Broken Door (Hidden Room)
+                let rotY = 0;
+                if (r === 0) rotY = 0;
+                else if (r === room.layout.length - 1) rotY = Math.PI;
+                else if (c === 0) rotY = -Math.PI / 2;
+                else if (c === room.layout[0].length - 1) rotY = Math.PI / 2;
+
+                // Pass x, z directly as they are in local room coords (-7 to 7)
+                wallMeshes.push(createHiddenHole(x, z, rotY, key));
             } else if (tile === 2) { // Rock
                 wallMeshes.push(
                     <mesh key={`r-${key}`} position={[x, 0.5, z]} castShadow receiveShadow>
