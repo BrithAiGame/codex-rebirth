@@ -438,6 +438,7 @@ export class GameEngine {
                 markedForDeletion: false,
                 enemyType: config.type,
                 enemyId: config.id,
+                voxelModelId: config.voxelModelId,
                 hp: hp,
                 maxHp: hp,
                 aiState: 'IDLE',

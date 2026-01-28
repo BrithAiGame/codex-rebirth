@@ -49,7 +49,7 @@ export const ENEMIES: EnemyConfig[] = [
     ai: 'CHASE',
     scoreValue: 10,
     flying: true, // Ghosts fly
-    voxelModelId: 'robot'
+    voxelModelId: 'owl'
   },
   {
     id: 'dasher',
@@ -72,11 +72,11 @@ export const ENEMIES: EnemyConfig[] = [
     ai: 'DASHER',
     scoreValue: 15,
     flying: false, // Dasher walks
-    voxelModelId: 'robot'
+    voxelModelId: 'goblin'
   },
   {
     id: 'eye',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'beholder',
     type: EnemyType.SHOOTER,
     name: 'Floating Eye',
     nameKey: 'ENEMY_EYE_NAME',
@@ -99,7 +99,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'orbiter',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'butterfly',
     type: EnemyType.ORBITER,
     name: 'Orbiter',
     nameKey: 'ENEMY_ORBITER_NAME',
@@ -122,7 +122,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'tank',
-    voxelModelId: 'robot',
+    voxelModelId: 'elephant',
     type: EnemyType.TANK,
     name: 'Tank',
     nameKey: 'ENEMY_TANK_NAME',
@@ -164,11 +164,11 @@ export const ENEMIES: EnemyConfig[] = [
     ai: 'DASHER',
     scoreValue: 20,
     flying: false,
-    voxelModelId: 'robot'
+    voxelModelId: 'lion'
   },
   {
     id: 'wisp',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'butterfly_1',
     type: EnemyType.SHOOTER,
     name: 'Ember Wisp',
     nameKey: 'ENEMY_WISP_NAME',
@@ -191,7 +191,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'turtle',
-    voxelModelId: 'robot',
+    voxelModelId: 'koala',
     type: EnemyType.TANK,
     name: 'Spike Turtle',
     nameKey: 'ENEMY_TURTLE_NAME',
@@ -214,7 +214,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'slug',
-    voxelModelId: 'cat',
+    voxelModelId: 'penguin',
     type: EnemyType.CHASER,
     name: 'Ink Slug',
     nameKey: 'ENEMY_SLUG_NAME',
@@ -237,7 +237,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'beetle',
-    voxelModelId: 'robot',
+    voxelModelId: 'panda',
     type: EnemyType.ORBITER,
     name: 'Crystal Beetle',
     nameKey: 'ENEMY_BEETLE_NAME',
@@ -260,7 +260,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'drone',
-    voxelModelId: 'robot',
+    voxelModelId: 'giraffe',
     type: EnemyType.SHOOTER,
     name: 'Shock Drone',
     nameKey: 'ENEMY_DRONE_NAME',
@@ -283,7 +283,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'sentry',
-    voxelModelId: 'robot',
+    voxelModelId: 'minotaur',
     type: EnemyType.SHOOTER,
     name: 'Frost Sentry',
     nameKey: 'ENEMY_SENTRY_NAME',
@@ -329,7 +329,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'blossom',
-    voxelModelId: 'cat',
+    voxelModelId: 'kitty',
     type: EnemyType.SHOOTER,
     name: 'Acid Blossom',
     nameKey: 'ENEMY_BLOSSOM_NAME',
@@ -352,7 +352,7 @@ export const ENEMIES: EnemyConfig[] = [
   },
   {
     id: 'voidling',
-    voxelModelId: 'rabbit',
+    voxelModelId: 'mimic',
     type: EnemyType.CHASER,
     name: 'Voidling',
     nameKey: 'ENEMY_VOIDLING_NAME',
