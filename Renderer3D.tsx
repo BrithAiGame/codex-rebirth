@@ -952,7 +952,7 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
                     <group key={`f-${key}`} position={[x, 0, z]}>
                         <FreeVoxelMesh
                             voxelData={VOXEL_MODELS[room.floorModelId]}
-                            scaleFactor={0.9}
+                            scaleFactor={1}
                             flash={false}
                         />
                     </group>

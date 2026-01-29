@@ -164,7 +164,7 @@ const formatKey = (code: string) => {
 const CameraRig: React.FC<{ engine?: GameEngine }> = ({ engine }) => {
     const { camera, size } = useThree();
     useFrame(() => {
-        const targetWidth = 18;
+        const targetWidth = CONSTANTS.CAMERA_ZOOM_WIDTH;
         camera.zoom = size.width / targetWidth;
         camera.updateProjectionMatrix();
 
