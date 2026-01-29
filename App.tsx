@@ -2116,11 +2116,6 @@ export default function App() {
                                 dpr={window.devicePixelRatio}
                                 gl={{ antialias: true, toneMapping: THREE.NoToneMapping }}
                                 camera={{ position: [0, 40, 30], zoom: 50, near: 0.1, far: 1000 }}
-                                onCreated={({ camera, scene }) => {
-                                    scene.background = new THREE.Color('#f0f2f5');
-                                    scene.fog = new THREE.Fog('#f0f2f5', 60, 140);
-                                    camera.lookAt(0, 0, 0);
-                                }}
                             >
                                 <CameraRig engine={engineRef.current} />
                                 {settings.showFPS && <Stats className="fps-stats" />}

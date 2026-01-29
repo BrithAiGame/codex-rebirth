@@ -1,7 +1,8 @@
 
 import React, { useRef, useMemo, useState, useEffect, useLayoutEffect } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { Text } from '@react-three/drei';
+import { useFrame, useThree, extend } from '@react-three/fiber';
+import { Text, SoftShadows, Stars, Sky, Sparkles, Cloud } from '@react-three/drei';
+import { EffectComposer, Bloom, SSAO } from '@react-three/postprocessing';
 import { GameEngine } from './game';
 import { Entity, EntityType, EnemyType, PlayerEntity, EnemyEntity, ProjectileEntity, ItemEntity, BombEntity, RemotePlayerEntity, Room, SkullEntity, ItemType } from './types';
 
@@ -598,9 +599,9 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
             <group ref={groupRef}>
                 <mesh castShadow>
                     <sphereGeometry args={[width / 2, 16, 16]} />
-                    <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} toneMapped={false} />
+                    <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.5} toneMapped={false} />
                 </mesh>
-                <pointLight color={color} intensity={2} distance={3} decay={2} />
+                <pointLight color={color} intensity={4} distance={6} decay={1.5} />
             </group>
         );
     }
@@ -621,9 +622,9 @@ const EntityGroup: React.FC<{ entity: Entity, engine: GameEngine }> = React.memo
             <group ref={groupRef}>
                 <mesh castShadow>
                     <sphereGeometry args={[width / 2, 12, 12]} />
-                    <meshStandardMaterial color="#111827" emissive="#ef4444" emissiveIntensity={0.6} />
+                    <meshStandardMaterial color="#111827" emissive="#ef4444" emissiveIntensity={2} />
                 </mesh>
-                <pointLight color="#f97316" intensity={1.8} distance={2.5} decay={2} />
+                <pointLight color="#f97316" intensity={5} distance={7} decay={2} />
             </group>
         );
     }
@@ -960,7 +961,7 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
                 floorMeshes.push(
                     <mesh key={`f-${key}`} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
                         <planeGeometry args={[1, 1]} />
-                        <meshStandardMaterial color="#ffffff" />
+                        <meshStandardMaterial color="#475569" />
                     </mesh>
                 );
             }
@@ -969,7 +970,7 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
                 wallMeshes.push(
                     <mesh key={`w-${key}`} position={[x, 0.5, z]} castShadow receiveShadow>
                         <boxGeometry args={[1, 1, 1]} />
-                        <meshStandardMaterial color="#ffffff" />
+                        <meshStandardMaterial color="#64748b" />
                     </mesh>
                 );
             }
@@ -1074,10 +1075,7 @@ const RoomMesh: React.FC<{ room: Room, engine: GameEngine, assets: AssetLoader, 
         <group>
             {floorMeshes}
             {wallMeshes}
-            <mesh position={[0, -0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <planeGeometry args={[30, 20]} />
-                <meshBasicMaterial color="#ffffff" />
-            </mesh>
+
         </group>
     );
 });
@@ -1326,8 +1324,77 @@ const ParticleField: React.FC<{ engine: GameEngine }> = React.memo(({ engine }) 
     );
 });
 
+const SceneAtmosphere: React.FC<{ themeId: number }> = ({ themeId }) => {
+    const { scene } = useThree();
+
+    // 0: Deep Blue Void (Original)
+    // 1: Crimson Abyss (Red)
+    // 2: Toxic Wasteland (Green)
+    // 3: Golden Realm (Yellow/Orange)
+    // 4: Ethereal Mist (Purple)
+
+    const configs = [
+        { bg: '#0f172a', fog: '#0f172a', fogNear: 30, fogFar: 180, type: 'stars' },
+        { bg: '#2a0a0a', fog: '#2a0a0a', fogNear: 20, fogFar: 120, type: 'inferno' },
+        { bg: '#051f10', fog: '#051f10', fogNear: 20, fogFar: 140, type: 'toxic' },
+        { bg: '#251505', fog: '#251505', fogNear: 30, fogFar: 160, type: 'golden' },
+        { bg: '#1a0b2e', fog: '#1a0b2e', fogNear: 25, fogFar: 150, type: 'ethereal' }
+    ];
+
+    const config = configs[themeId % configs.length] || configs[0];
+
+    useEffect(() => {
+        scene.background = new THREE.Color(config.bg);
+        scene.fog = new THREE.Fog(config.fog, config.fogNear, config.fogFar);
+        return () => {
+            scene.background = null;
+            scene.fog = null;
+        };
+    }, [config, scene]);
+
+    /* Render different sky/particle elements based on type */
+    if (config.type === 'inferno') {
+        return (
+            <>
+                <Stars radius={100} depth={50} count={3000} factor={6} saturation={0} fade speed={2} />
+                <Sparkles count={200} scale={40} size={6} speed={0.4} opacity={0.5} color="#ef4444" />
+            </>
+        );
+    }
+    if (config.type === 'toxic') {
+        return (
+            <>
+                <Stars radius={100} depth={50} count={2000} factor={4} saturation={1} fade speed={1} />
+                <Sparkles count={300} scale={50} size={10} speed={0.2} opacity={0.4} color="#22c55e" />
+                <Cloud opacity={0.1} speed={0.1} segments={20} position={[0, 20, 0]} color="#166534" />
+            </>
+        );
+    }
+    if (config.type === 'golden') {
+        return (
+            <>
+                <Sky sunPosition={[100, 20, 100]} turbidity={0.5} rayleigh={0.5} mieCoefficient={0.005} mieDirectionalG={0.8} />
+                <Sparkles count={150} scale={40} size={8} speed={0.6} opacity={0.6} color="#fbbf24" position={[0, 5, 0]} />
+            </>
+        );
+    }
+    if (config.type === 'ethereal') {
+        return (
+            <>
+                <Stars radius={120} depth={60} count={6000} factor={5} saturation={0.9} fade speed={0.5} />
+                <Sparkles count={400} scale={40} size={4} speed={0.3} opacity={0.4} color="#a855f7" />
+                <Cloud opacity={0.2} speed={0.2} segments={10} position={[0, -10, 0]} color="#581c87" />
+            </>
+        );
+    }
+
+    // Default: Stars
+    return <Stars radius={120} depth={60} count={8000} factor={6} saturation={0.5} fade speed={0.5} />;
+};
+
 export const GameScene: React.FC<RendererProps> = ({ engine }) => {
     const { camera } = useThree();
+    const floor = engine.floorLevel || 1;
 
     useFrame(() => {
         engine.cameraQuaternion.copy(camera.quaternion);
@@ -1337,10 +1404,11 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
 
     return (
         <group>
-            <ambientLight intensity={0.7} />
+            <SceneAtmosphere themeId={floor} />
+            <ambientLight intensity={0.7} /> {/* Increased from 0.4 to 0.7 for better visibility */}
             <directionalLight
                 position={[50, 80, 30]}
-                intensity={1.5}
+                intensity={1.8} /* Increased from 1.0 to 1.8 */
                 castShadow
                 shadow-mapSize={[2048, 2048]}
                 shadow-bias={-0.0001}
@@ -1348,7 +1416,7 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
                 <orthographicCamera attach="shadow-camera" args={[-40, 40, 40, -40]} />
             </directionalLight>
 
-            <pointLight position={[0, 8, 0]} intensity={0.5} distance={20} />
+            <pointLight position={[0, 8, 0]} intensity={2.0} distance={30} decay={1.5} /> /* Base point light boost */
 
             <group>
                 {engine.dungeon.map(room => (
@@ -1365,6 +1433,16 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
             {[...engine.entities.filter(ent => ent.type !== EntityType.PROJECTILE), ...Array.from(engine.remotePlayers.values())].map(ent => (
                 <EntityGroup key={ent.id} entity={ent} engine={engine} />
             ))}
+
+            <EffectComposer disableNormalPass={false}>
+                <Bloom luminanceThreshold={1.2} intensity={1.2} mipmapBlur />
+                <SSAO
+                    intensity={15}
+                    luminanceInfluence={0.3}
+                    radius={0.06}
+                    bias={0.035}
+                />
+            </EffectComposer>
         </group>
     );
 };
