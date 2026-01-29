@@ -4,8 +4,8 @@ import { SeededRNG } from './utils';
 import { ROOM_THEMES } from './config/themes';
 
 const GRID_SIZE = 10; // Virtual grid for dungeon layout
-const RW = 15; // Room Width in tiles
-const RH = 9;  // Room Height in tiles
+const RW = CONSTANTS.ROOM_WIDTH; // Room Width in tiles
+const RH = CONSTANTS.ROOM_HEIGHT;  // Room Height in tiles
 
 const copyLayout = (template: number[][]) => template.map(row => [...row]);
 

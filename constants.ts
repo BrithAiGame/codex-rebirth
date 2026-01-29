@@ -4,18 +4,18 @@ import { KeyMap, Language } from "./types";
 
 export const CONSTANTS = {
   TILE_SIZE: 48,
-  ROOM_WIDTH: 15, 
-  ROOM_HEIGHT: 9,
-  CANVAS_WIDTH: 15 * 48, 
-  CANVAS_HEIGHT: 9 * 48, 
-  
+  ROOM_WIDTH: 20,
+  ROOM_HEIGHT: 12,
+  CANVAS_WIDTH: 20 * 48,
+  CANVAS_HEIGHT: 12 * 48,
+
   PLAYER_SIZE: 32,
   ENEMY_SIZE: 32,
   PROJECTILE_SIZE: 9.6, // Increased to 300% of current size
   ITEM_SIZE: 24,
 
   FPS: 60,
-  
+
   // Revised Palette for Pixel Art Generation
   PALETTE: {
     // Environment
@@ -28,7 +28,7 @@ export const CONSTANTS = {
     FLOOR_VAR_2: '#181818',
     ROCK_BASE: '#4a4a4a',
     ROCK_HIGHLIGHT: '#666666',
-    
+
     // Doors
     DOOR_FRAME: '#4a3b2a',
     DOOR_LOCKED: '#2e2216',
@@ -41,7 +41,7 @@ export const CONSTANTS = {
     PLAYER_SKIN: '#fdba74', // Orange 300
 
     // Enemies
-    ENEMY_RED_MAIN: '#ef4444', 
+    ENEMY_RED_MAIN: '#ef4444',
     ENEMY_RED_DARK: '#991b1b',
     ENEMY_BLUE_MAIN: '#3b82f6',
     ENEMY_BLUE_DARK: '#1e40af',
@@ -132,35 +132,35 @@ export const CONSTANTS = {
     HEART_SHADOW: '#991b1b',
     PEDESTAL_TOP: '#525252',
     PEDESTAL_SIDE: '#262626',
-    
+
     // Projectiles
     PROJ_PLAYER_MAIN: '#60a5fa',
     PROJ_PLAYER_CORE: '#ffffff',
     PROJ_ENEMY_MAIN: '#f97316',
     PROJ_ENEMY_CORE: '#ffedd5',
   },
-  
+
   // Keep legacy color ref for fallback/UI
   COLORS: {
-      BG: '#1a1a1a',
-      WALL: '#404040',
-      FLOOR: '#262626',
-      ROCK: '#525252',
-      DOOR: '#78350f',
-      DOOR_OPEN: '#14532d',
-      TRAPDOOR: '#000000',
-      PLAYER: '#06b6d4',
-      PLAYER_HIT: '#cffafe',
-      ENEMY: '#ef4444',
-      ENEMY_FLYING: '#3b82f6',
-      ENEMY_TANK: '#3f6212',
-      ENEMY_ORBITER: '#db2777',
-      ENEMY_BOSS: '#7f1d1d',
-      PROJECTILE_FRIENDLY: '#3b82f6',
-      PROJECTILE_ENEMY: '#f97316',
-      ITEM: '#a855f7',
-      HEART: '#dc2626',
-      PEDESTAL: '#525252',
+    BG: '#1a1a1a',
+    WALL: '#404040',
+    FLOOR: '#262626',
+    ROCK: '#525252',
+    DOOR: '#78350f',
+    DOOR_OPEN: '#14532d',
+    TRAPDOOR: '#000000',
+    PLAYER: '#06b6d4',
+    PLAYER_HIT: '#cffafe',
+    ENEMY: '#ef4444',
+    ENEMY_FLYING: '#3b82f6',
+    ENEMY_TANK: '#3f6212',
+    ENEMY_ORBITER: '#db2777',
+    ENEMY_BOSS: '#7f1d1d',
+    PROJECTILE_FRIENDLY: '#3b82f6',
+    PROJECTILE_ENEMY: '#f97316',
+    ITEM: '#a855f7',
+    HEART: '#dc2626',
+    PEDESTAL: '#525252',
   }
 };
 
@@ -191,7 +191,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     DIFFICULTY_TITLE: "难度",
     DIFFICULTY_NORMAL: "普通",
     DIFFICULTY_HARD: "困难",
-    CANCEL: "取消",    SETTINGS: "设置",
+    CANCEL: "取消", SETTINGS: "设置",
     HEALTH: "生命值",
     FLOOR: "层数",
     SCORE: "分数",
@@ -202,14 +202,14 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     TRY_AGAIN: "重试",
     RESTART_HINT: "长按 'R' 快速重开",
     HOLD_R: "长按 'R' 重置",
-    
+
     // Pause Menu
     PAUSE_TITLE: "游戏暂停",
     RESUME: "继续游戏",
     RESTART: "重新开始",
     RETURN_TO_MENU: "返回主页",
     COPY_SEED: "复制种子",
-    
+
     // Settings
     SETTING_TITLE: "设置",
     SETTING_LANG: "语言",
@@ -674,7 +674,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     ITEM_DRAGON_SCALE_DESC: "生命与伤害提升。",
     ITEM_PHOENIX_ASP_NAME: "凤凰种",
     ITEM_PHOENIX_ASP_DESC: "蓄力射击并增强伤害。",
-    
+
     PICKUP_HEART_NAME: "心脏",
     PICKUP_HEART_DESC: "恢复 1 格生命",
     PICKUP_KEY_NAME: "钥匙",
@@ -705,7 +705,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     DIFFICULTY_TITLE: "難度",
     DIFFICULTY_NORMAL: "普通",
     DIFFICULTY_HARD: "困難",
-    CANCEL: "取消",    SETTINGS: "設置",
+    CANCEL: "取消", SETTINGS: "設置",
     HEALTH: "生命值",
     FLOOR: "層數",
     SCORE: "分數",
@@ -716,13 +716,13 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     TRY_AGAIN: "重試",
     RESTART_HINT: "長按 'R' 快速重開",
     HOLD_R: "長按 'R' 重置",
-    
+
     PAUSE_TITLE: "遊戲暫停",
     RESUME: "繼續遊戲",
     RESTART: "重新開始",
     RETURN_TO_MENU: "返回主頁",
     COPY_SEED: "複製種子",
-    
+
     SETTING_TITLE: "設置",
     SETTING_LANG: "語言",
     SETTING_MINIMAP: "顯示小地圖",
@@ -1183,7 +1183,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     ITEM_DRAGON_SCALE_DESC: "生命與傷害提升。",
     ITEM_PHOENIX_ASP_NAME: "鳳凰種",
     ITEM_PHOENIX_ASP_DESC: "蓄力射擊並增強傷害。",
-    
+
     PICKUP_HEART_NAME: "心臟",
     PICKUP_HEART_DESC: "恢復 1 格生命",
     PICKUP_KEY_NAME: "鑰匙",
@@ -1693,7 +1693,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     ITEM_DRAGON_SCALE_DESC: "More max HP and damage.",
     ITEM_PHOENIX_ASP_NAME: "Phoenix Asp",
     ITEM_PHOENIX_ASP_DESC: "Charge shots with higher damage.",
-    
+
     PICKUP_HEART_NAME: "Heart",
     PICKUP_HEART_DESC: "Recover 1 HP",
     PICKUP_KEY_NAME: "Key",
@@ -1724,7 +1724,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     DIFFICULTY_TITLE: "СЛОЖНОСТЬ",
     DIFFICULTY_NORMAL: "Обычная",
     DIFFICULTY_HARD: "Сложная",
-    CANCEL: "Отмена",    SETTINGS: "НАСТРОЙКИ",
+    CANCEL: "Отмена", SETTINGS: "НАСТРОЙКИ",
     HEALTH: "ЗДОРОВЬЕ",
     FLOOR: "ЭТАЖ",
     SCORE: "СЧЕТ",

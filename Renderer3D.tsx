@@ -24,8 +24,8 @@ interface RendererProps {
 
 // CONSTANTS
 const TILE_SIZE = CONSTANTS.TILE_SIZE;
-const ROOM_WIDTH = 15;
-const ROOM_HEIGHT = 9;
+const ROOM_WIDTH = CONSTANTS.ROOM_WIDTH;
+const ROOM_HEIGHT = CONSTANTS.ROOM_HEIGHT;
 const MAX_PARTICLES = 1800;
 const AMBIENT_PARTICLES = 120;
 const MAX_EXPLOSIONS = 24;
@@ -1420,7 +1420,7 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
 
             <group>
                 {engine.dungeon.map(room => (
-                    <group key={`${room.x}-${room.y}`} position={[room.x * 15, 0, room.y * 9]}>
+                    <group key={`${room.x}-${room.y}`} position={[room.x * CONSTANTS.ROOM_WIDTH, 0, room.y * CONSTANTS.ROOM_HEIGHT]}>
                         <RoomMesh room={room} engine={engine} assets={engine.assets} floorLevel={engine.floorLevel} playerKeys={engine.player.keys} />
                     </group>
                 ))}
@@ -1434,7 +1434,7 @@ export const GameScene: React.FC<RendererProps> = ({ engine }) => {
                 <EntityGroup key={ent.id} entity={ent} engine={engine} />
             ))}
 
-            <EffectComposer disableNormalPass={false}>
+            <EffectComposer enableNormalPass={false}>
                 <Bloom luminanceThreshold={1.2} intensity={1.2} mipmapBlur />
                 <SSAO
                     intensity={15}
